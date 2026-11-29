@@ -1,3 +1,6 @@
+import { billing } from "@/lib/billing";
+import { canUse, usePlus } from "@/lib/plus";
+import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode, type TouchList } from "react";
 import { createPortal } from "react-dom";
@@ -317,7 +320,14 @@ function MediaViewer({
   onShare: (id: string) => void;
   onDelete: (id: string) => void;
   busy: boolean;
-  labels: { close: string; prev: string; next: string; save: string; share: string; delete: string };
+  labels: {
+    close: string;
+    prev: string;
+    next: string;
+    save: string;
+    share: string;
+    delete: string;
+  };
 }) {
   const item = items[index];
   const [scale, setScale] = useState(1);
@@ -587,6 +597,8 @@ function MediaViewer({
 }
 
 function FamilyChatPage() {
+  const { plus } = usePlus();
+  const canChat = canUse(plus, "family");
   const { t, family, user, online, settings } = useApp();
   const [messages, setMessages] = useState<FamilyMessage[]>([]);
   const [nicknames, setNicknames] = useState<Record<string, string>>({});
@@ -731,14 +743,17 @@ function FamilyChatPage() {
     }
     try {
       const parsed: unknown = JSON.parse(localStorage.getItem(hiddenKey) ?? "[]");
-      setHidden(Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : []);
+      setHidden(
+        Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [],
+      );
     } catch {
       setHidden([]);
     }
   }, [hiddenKey]);
 
   async function sendMessage(content: string) {
-    if (!family || !user || !online || sending) return;
+    if (!canUse(billing.getSnapshot().plus, "family") || !family || !user || !online || sending)
+      return;
     const text = content.trim();
     if (!text || text.length > MAX_MESSAGE_LENGTH) return;
     setSending(true);
@@ -760,7 +775,8 @@ function FamilyChatPage() {
   }
 
   async function sendMedia(file: Blob, kind: Exclude<MessageKind, "text">, fileName?: string) {
-    if (!family || !user || !online || sending) return;
+    if (!canUse(billing.getSnapshot().plus, "family") || !family || !user || !online || sending)
+      return;
     if (!file.size) {
       toast.error(t.famChatEmptyMedia);
       return;
@@ -815,7 +831,8 @@ function FamilyChatPage() {
       ? [{ id: message.id, kind: message.kind, url: message.mediaUrl }]
       : [],
   );
-  const viewerIndex = viewerId === null ? -1 : viewerItems.findIndex((item) => item.id === viewerId);
+  const viewerIndex =
+    viewerId === null ? -1 : viewerItems.findIndex((item) => item.id === viewerId);
   const viewerOpen = viewerId !== null;
 
   // The viewer takes one history entry, so the Android back button / browser back closes it
@@ -905,7 +922,10 @@ function FamilyChatPage() {
     if (!message) return;
     void runAction(async () => {
       if (message.kind === "text") {
-        const where = await saveText(message.content ?? "", `kepatina-text-${fileStamp(message)}.txt`);
+        const where = await saveText(
+          message.content ?? "",
+          `kepatina-text-${fileStamp(message)}.txt`,
+        );
         toast.success(where ? `${labels.saved}: ${where}` : labels.saved);
         return;
       }
@@ -986,6 +1006,7 @@ function FamilyChatPage() {
   }
 
   async function startRecording() {
+    if (!canUse(billing.getSnapshot().plus, "family")) return;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       toast.error(t.famChatUnsupported);
       return;
@@ -1028,6 +1049,7 @@ function FamilyChatPage() {
     return (
       <>
         <PageHeading title={t.famChat} back="/profile" />
+        {!canChat && <UpgradePrompt />}
         <Card className="space-y-3">
           <p className="text-sm text-muted-foreground">
             {user ? t.famChatNoFamily : t.famNeedAccount}
@@ -1049,7 +1071,9 @@ function FamilyChatPage() {
   const dateLocale = { lv: "lv-LV", en: "en", ru: "ru-RU", fr: "fr-FR" }[settings.lang];
   const voiceActionLabel = recording ? t.famChatStop : t.famChatVoice;
   const menuMessage = menuId ? messages.find((message) => message.id === menuId) : undefined;
-  const confirmMessage = confirmId ? messages.find((message) => message.id === confirmId) : undefined;
+  const confirmMessage = confirmId
+    ? messages.find((message) => message.id === confirmId)
+    : undefined;
 
   return (
     <>
@@ -1156,74 +1180,82 @@ function FamilyChatPage() {
             })
           )}
         </div>
-        <form
-          className="flex items-end gap-2 border-t pt-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void sendMessage(draft);
-          }}
-        >
-          <input
-            ref={inputRef}
-            type="file"
-            accept="image/*,video/*"
-            className="hidden"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (!file) return;
-              if (file.size > MAX_MEDIA_BYTES) {
-                toast.error(t.famChatFileTooLarge);
-                return;
-              }
-              if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
-                toast.error(t.famChatUnsupported);
-                return;
-              }
-              void sendMedia(file, file.type.startsWith("image/") ? "image" : "video", file.name);
+        {canChat ? (
+          <form
+            className="flex items-end gap-2 border-t pt-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void sendMessage(draft);
             }}
-          />
-          <button
-            type="button"
-            aria-label={t.famChatPhoto}
-            title={t.famChatPhoto}
-            disabled={!online || sending}
-            onClick={() => inputRef.current?.click()}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary disabled:opacity-50"
           >
-            <Paperclip className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            aria-label={voiceActionLabel}
-            title={voiceActionLabel}
-            disabled={!online || sending}
-            onClick={() => {
-              if (recording) recorderRef.current?.stop();
-              else void startRecording();
-            }}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary disabled:opacity-50"
-          >
-            {recording ? <Square className="h-4 w-4 fill-current" /> : <Mic className="h-5 w-5" />}
-          </button>
-          <Textarea
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            placeholder={t.famChatTextPh}
-            maxLength={MAX_MESSAGE_LENGTH}
-            rows={1}
-            aria-label={t.famChatTextPh}
-            className="min-h-11 max-h-32 flex-1 resize-none rounded-2xl border px-3 py-2"
-          />
-          <button
-            type="submit"
-            aria-label={t.famChatSend}
-            disabled={!online || sending || !draft.trim()}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50"
-          >
-            <ArrowUp className="h-5 w-5" />
-          </button>
-        </form>
+            <input
+              ref={inputRef}
+              type="file"
+              accept="image/*,video/*"
+              className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (!file) return;
+                if (file.size > MAX_MEDIA_BYTES) {
+                  toast.error(t.famChatFileTooLarge);
+                  return;
+                }
+                if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+                  toast.error(t.famChatUnsupported);
+                  return;
+                }
+                void sendMedia(file, file.type.startsWith("image/") ? "image" : "video", file.name);
+              }}
+            />
+            <button
+              type="button"
+              aria-label={t.famChatPhoto}
+              title={t.famChatPhoto}
+              disabled={!online || sending}
+              onClick={() => inputRef.current?.click()}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary disabled:opacity-50"
+            >
+              <Paperclip className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              aria-label={voiceActionLabel}
+              title={voiceActionLabel}
+              disabled={!online || sending}
+              onClick={() => {
+                if (recording) recorderRef.current?.stop();
+                else void startRecording();
+              }}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary disabled:opacity-50"
+            >
+              {recording ? (
+                <Square className="h-4 w-4 fill-current" />
+              ) : (
+                <Mic className="h-5 w-5" />
+              )}
+            </button>
+            <Textarea
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder={t.famChatTextPh}
+              maxLength={MAX_MESSAGE_LENGTH}
+              rows={1}
+              aria-label={t.famChatTextPh}
+              className="min-h-11 max-h-32 flex-1 resize-none rounded-2xl border px-3 py-2"
+            />
+            <button
+              type="submit"
+              aria-label={t.famChatSend}
+              disabled={!online || sending || !draft.trim()}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50"
+            >
+              <ArrowUp className="h-5 w-5" />
+            </button>
+          </form>
+        ) : (
+          <UpgradePrompt />
+        )}
       </Card>
       {viewerIndex >= 0 && (
         <MediaViewer
@@ -1277,7 +1309,9 @@ function FamilyChatPage() {
       )}
       {confirmMessage && (
         <ConfirmBox
-          title={confirmMessage.sender_id === user.id ? labels.deleteAllTitle : labels.deleteMeTitle}
+          title={
+            confirmMessage.sender_id === user.id ? labels.deleteAllTitle : labels.deleteMeTitle
+          }
           text={confirmMessage.sender_id === user.id ? labels.deleteAllText : labels.deleteMeText}
           confirmLabel={labels.delete}
           cancelLabel={labels.cancel}

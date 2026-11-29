@@ -1,3 +1,6 @@
+import { deleteLocalFiles } from "@/lib/media";
+import { canUse, usePlus } from "@/lib/plus";
+import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -72,6 +75,7 @@ function ageText(t: Dict, birthDate?: string) {
 }
 
 function HealthPage() {
+  const { plus } = usePlus();
   const { t, pets, selectedPetId, selectPet } = useApp();
   const [tab, setTab] = useState<Tab>("weight");
   const pet = pets.find((p) => p.id === selectedPetId) ?? pets[0];
@@ -141,7 +145,14 @@ function HealthPage() {
           {tab === "vaccines" && <VaccinesTab pet={pet} />}
           {tab === "visits" && <VisitsTab pet={pet} />}
 
-          <ExportCard pet={pet} />
+          {canUse(plus, "medicalExport") ? (
+            <ExportCard pet={pet} />
+          ) : (
+            <Card>
+              <p className="text-sm">{t.hExport}</p>
+              <UpgradePrompt />
+            </Card>
+          )}
         </>
       )}
     </>
@@ -160,6 +171,8 @@ function RecordDocuments({
   recordDate: string;
 }) {
   const { t, documents, addDocument, removeDocument } = useApp();
+  const { plus } = usePlus();
+  const canAdd = canUse(plus, "addDocument", documents.length);
   const { ask, dialog } = useConfirm();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -187,13 +200,13 @@ function RecordDocuments({
   };
 
   const pick = async (file: File | null) => {
-    if (!file) return;
+    if (!file || busy || !canAdd) return;
     if (!file.size || file.size > MAX_LOCAL_FILE_BYTES) return void toast.error(t.memoryFileLimit);
     setBusy(true);
     try {
       const [stored] = await saveLocalFiles([file]);
       if (!stored) throw new Error("not saved");
-      addDocument({
+      const added = addDocument({
         petId,
         date: recordDate,
         title: file.name.replace(/\.[^.]+$/, "") || file.name,
@@ -202,6 +215,10 @@ function RecordDocuments({
         recordKind,
         recordId,
       });
+      if (!added) {
+        await deleteLocalFiles([stored]);
+        return;
+      }
       toast.success(t.hAttachSaved);
     } catch {
       toast.error(t.documentsStorageError);
@@ -247,15 +264,19 @@ function RecordDocuments({
           void pick(file);
         }}
       />
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => input.current?.click()}
-        className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-dashed px-3 py-2 text-sm font-bold text-primary disabled:opacity-50"
-      >
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
-        {t.hAttach}
-      </button>
+      {canAdd ? (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => input.current?.click()}
+          className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-dashed px-3 py-2 text-sm font-bold text-primary disabled:opacity-50"
+        >
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
+          {t.hAttach}
+        </button>
+      ) : (
+        <UpgradePrompt documentsFull={plus} />
+      )}
       {dialog}
     </div>
   );
@@ -264,6 +285,7 @@ function RecordDocuments({
 /* ------------------------------------------------------------------ weight */
 
 function WeightTab({ pet }: { pet: Pet }) {
+  const { plus } = usePlus();
   const { t, weights, addWeight, removeWeight, settings } = useApp();
   const { ask, dialog } = useConfirm();
   const [date, setDate] = useState(todayISO());
@@ -359,51 +381,60 @@ function WeightTab({ pet }: { pet: Pet }) {
                 value={first && first !== last ? delta(last.kg, first.kg) : "—"}
               />
             </div>
-            <div
-              className="h-56 w-full text-muted-foreground [&_.recharts-line-curve]:stroke-primary [&_.recharts-line-dot]:fill-primary [&_.recharts-line-dot]:stroke-primary"
-              role="img"
-              aria-label={`${t.hWeightTitle}: ${pet.name}`}
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
-                  <CartesianGrid stroke="currentColor" strokeOpacity={0.15} vertical={false} />
-                  <XAxis
-                    dataKey="label"
-                    tick={{ fontSize: 11, fill: "currentColor" }}
-                    stroke="currentColor"
-                    strokeOpacity={0.4}
-                    interval="preserveStartEnd"
-                  />
-                  <YAxis
-                    domain={domain}
-                    tick={{ fontSize: 11, fill: "currentColor" }}
-                    stroke="currentColor"
-                    strokeOpacity={0.4}
-                    width={44}
-                    allowDecimals={!grams}
-                  />
-                  <Tooltip
-                    formatter={(v) => [`${v} ${unit}`, t.hWeightField] as [string, string]}
-                    labelFormatter={(_, p) =>
-                      formatDate(String(p?.[0]?.payload?.date ?? ""), locale)
-                    }
-                    contentStyle={{ borderRadius: 16, fontSize: 12 }}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="v"
-                    stroke="currentColor"
-                    strokeWidth={2.5}
-                    dot={{ r: 4 }}
-                    activeDot={{ r: 6 }}
-                    isAnimationActive={false}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-            {entries.length < 2 && <p className="text-xs text-muted-foreground">{t.hNeedTwo}</p>}
+            {canUse(plus, "charts") ? (
+              <>
+                <div
+                  className="h-56 w-full text-muted-foreground [&_.recharts-line-curve]:stroke-primary [&_.recharts-line-dot]:fill-primary [&_.recharts-line-dot]:stroke-primary"
+                  role="img"
+                  aria-label={`${t.hWeightTitle}: ${pet.name}`}
+                >
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
+                      <CartesianGrid stroke="currentColor" strokeOpacity={0.15} vertical={false} />
+                      <XAxis
+                        dataKey="label"
+                        tick={{ fontSize: 11, fill: "currentColor" }}
+                        stroke="currentColor"
+                        strokeOpacity={0.4}
+                        interval="preserveStartEnd"
+                      />
+                      <YAxis
+                        domain={domain}
+                        tick={{ fontSize: 11, fill: "currentColor" }}
+                        stroke="currentColor"
+                        strokeOpacity={0.4}
+                        width={44}
+                        allowDecimals={!grams}
+                      />
+                      <Tooltip
+                        formatter={(v) => [`${v} ${unit}`, t.hWeightField] as [string, string]}
+                        labelFormatter={(_, p) =>
+                          formatDate(String(p?.[0]?.payload?.date ?? ""), locale)
+                        }
+                        contentStyle={{ borderRadius: 16, fontSize: 12 }}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="v"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                        dot={{ r: 4 }}
+                        activeDot={{ r: 6 }}
+                        isAnimationActive={false}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+                {entries.length < 2 && (
+                  <p className="text-xs text-muted-foreground">{t.hNeedTwo}</p>
+                )}
+              </>
+            ) : (
+              <UpgradePrompt />
+            )}
           </>
         )}
+        {!last && !canUse(plus, "charts") && <UpgradePrompt />}
       </Card>
 
       {history.length > 0 && (
@@ -648,6 +679,8 @@ function VaccinesTab({ pet }: { pet: Pet }) {
 /* ------------------------------------------------------------------ visits */
 
 function VisitsTab({ pet }: { pet: Pet }) {
+  const { plus } = usePlus();
+  const canAddVisit = canUse(plus, "visits");
   const { t, visits, addVisit, removeVisit, settings } = useApp();
   const { ask, dialog } = useConfirm();
   const [date, setDate] = useState(todayISO());
@@ -659,6 +692,7 @@ function VisitsTab({ pet }: { pet: Pet }) {
   const list = sortByDateDesc(visits.filter((v) => v.petId === pet.id));
 
   const submit = () => {
+    if (!canAddVisit) return;
     if (!reason.trim()) return setErr(t.hNeedReason);
     if (!date) return setErr(t.hNeedDate);
     if (date > todayISO()) return setErr(t.hDateInFuture);
@@ -678,50 +712,54 @@ function VisitsTab({ pet }: { pet: Pet }) {
 
   return (
     <>
-      <Card className="space-y-4">
-        <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <Stethoscope className="h-5 w-5 text-primary" /> {t.hAdd}
-        </h2>
-        <DateField
-          label={t.hVisitDate}
-          max={todayISO()}
-          value={date}
-          onChange={(v) => {
-            setDate(v);
-            setErr("");
-          }}
-        />
-        <TextField
-          label={t.hVisitReason}
-          placeholder={t.hVisitReasonPh}
-          maxLength={80}
-          value={reason}
-          onChange={(e) => {
-            setReason(e.target.value);
-            setErr("");
-          }}
-        />
-        <TextField
-          label={t.hVisitClinic}
-          maxLength={80}
-          value={clinic}
-          onChange={(e) => setClinic(e.target.value)}
-        />
-        <label className="block space-y-1.5">
-          <span className="text-sm font-bold">{t.hVisitNotes}</span>
-          <textarea
-            value={notes}
-            rows={3}
-            maxLength={500}
-            onChange={(e) => setNotes(e.target.value)}
-            className="w-full rounded-2xl border bg-background px-4 py-3 text-base outline-none focus:ring-2 focus:ring-ring"
+      {canAddVisit ? (
+        <Card className="space-y-4">
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <Stethoscope className="h-5 w-5 text-primary" /> {t.hAdd}
+          </h2>
+          <DateField
+            label={t.hVisitDate}
+            max={todayISO()}
+            value={date}
+            onChange={(v) => {
+              setDate(v);
+              setErr("");
+            }}
           />
-        </label>
-        {err && <p className="text-sm font-bold text-destructive">{err}</p>}
-        <PrimaryButton className="w-full" onClick={submit}>
-          {t.hSave}
-        </PrimaryButton>
-      </Card>
+          <TextField
+            label={t.hVisitReason}
+            placeholder={t.hVisitReasonPh}
+            maxLength={80}
+            value={reason}
+            onChange={(e) => {
+              setReason(e.target.value);
+              setErr("");
+            }}
+          />
+          <TextField
+            label={t.hVisitClinic}
+            maxLength={80}
+            value={clinic}
+            onChange={(e) => setClinic(e.target.value)}
+          />
+          <label className="block space-y-1.5">
+            <span className="text-sm font-bold">{t.hVisitNotes}</span>
+            <textarea
+              value={notes}
+              rows={3}
+              maxLength={500}
+              onChange={(e) => setNotes(e.target.value)}
+              className="w-full rounded-2xl border bg-background px-4 py-3 text-base outline-none focus:ring-2 focus:ring-ring"
+            />
+          </label>
+          {err && <p className="text-sm font-bold text-destructive">{err}</p>}
+          <PrimaryButton className="w-full" onClick={submit}>
+            {t.hSave}
+          </PrimaryButton>
+        </Card>
+      ) : (
+        <UpgradePrompt />
+      )}
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">{t.hHistory}</h2>

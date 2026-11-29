@@ -1,3 +1,5 @@
+import { canUse, usePlus } from "@/lib/plus";
+import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import {
@@ -45,6 +47,7 @@ export const Route = createFileRoute("/pets")({
 });
 
 function PetsPage() {
+  const { plus } = usePlus();
   const {
     t,
     pets,
@@ -72,7 +75,9 @@ function PetsPage() {
   const [photoFor, setPhotoFor] = useState<string | null>(null);
   const [medOpen, setMedOpen] = useState<string | null>(null);
 
+  const canAddPet = canUse(plus, "addPet", pets.length);
   const submit = () => {
+    if (!canAddPet) return;
     if (!name.trim()) return setErr(t.needName);
     addPet(name, species, photo);
     setName("");
@@ -83,28 +88,32 @@ function PetsPage() {
   return (
     <>
       <PageHeading back="/" eyebrow={t.petsEyebrow} title={t.yourPets} subtitle={t.petsSubtitle} />
-      <Card className="space-y-4">
-        <h2 className="text-lg font-semibold">{t.addPet}</h2>
-        <AvatarPicker value={photo} onChange={setPhoto} />
-        <TextField
-          label={t.petName}
-          placeholder={t.petNamePh}
-          value={name}
-          maxLength={28}
-          onChange={(e) => {
-            setName(e.target.value);
-            setErr("");
-          }}
-        />
-        <div className="space-y-2">
-          <p className="text-sm font-bold">{t.species}</p>
-          <SpeciesSelector value={species} onChange={setSpecies} />
-        </div>
-        {err && <p className="text-sm font-bold text-destructive">{err}</p>}
-        <PrimaryButton className="w-full" onClick={submit}>
-          {t.savePet}
-        </PrimaryButton>
-      </Card>
+      {canAddPet ? (
+        <Card className="space-y-4">
+          <h2 className="text-lg font-semibold">{t.addPet}</h2>
+          <AvatarPicker value={photo} onChange={setPhoto} />
+          <TextField
+            label={t.petName}
+            placeholder={t.petNamePh}
+            value={name}
+            maxLength={28}
+            onChange={(e) => {
+              setName(e.target.value);
+              setErr("");
+            }}
+          />
+          <div className="space-y-2">
+            <p className="text-sm font-bold">{t.species}</p>
+            <SpeciesSelector value={species} onChange={setSpecies} />
+          </div>
+          {err && <p className="text-sm font-bold text-destructive">{err}</p>}
+          <PrimaryButton className="w-full" onClick={submit}>
+            {t.savePet}
+          </PrimaryButton>
+        </Card>
+      ) : (
+        <UpgradePrompt />
+      )}
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{t.savedPets}</h2>
@@ -168,21 +177,25 @@ function PetsPage() {
               <div className="rounded-2xl border bg-card px-4 py-3">
                 <p className="mb-2 text-xs text-muted-foreground">{c.sharePetDescription}</p>
                 {canManagePet(p.id) ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const nextShared = !family.sharedPetOwners[p.id];
-                      if (!setPetShared(p.id, nextShared)) {
-                        toast.error(c.petShareError);
-                        return;
-                      }
-                      toast.success(nextShared ? c.petShared : c.petUnshared);
-                    }}
-                    className="inline-flex items-center gap-2 text-sm font-bold text-primary"
-                  >
-                    <Share2 className="h-4 w-4" />
-                    {family.sharedPetOwners[p.id] ? c.stopSharingPet : c.sharePet}
-                  </button>
+                  canUse(plus, "family") ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextShared = !family.sharedPetOwners[p.id];
+                        if (!setPetShared(p.id, nextShared)) {
+                          toast.error(c.petShareError);
+                          return;
+                        }
+                        toast.success(nextShared ? c.petShared : c.petUnshared);
+                      }}
+                      className="inline-flex items-center gap-2 text-sm font-bold text-primary"
+                    >
+                      <Share2 className="h-4 w-4" />
+                      {family.sharedPetOwners[p.id] ? c.stopSharingPet : c.sharePet}
+                    </button>
+                  ) : (
+                    <UpgradePrompt />
+                  )
                 ) : (
                   <p className="text-sm font-bold text-muted-foreground">{c.sharedByFamily}</p>
                 )}

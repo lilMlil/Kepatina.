@@ -1,3 +1,5 @@
+import { canUse, usePlus } from "@/lib/plus";
+import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -183,6 +185,8 @@ function PassportView({
   inVet?: boolean;
 }) {
   const { vaccines } = useApp();
+  const { plus } = usePlus();
+  const canExport = canUse(plus, "medicalExport");
   const { t, owner, identity, vacc, contacts, vis, medLines, text, vaccLine, visitLine } =
     usePassport(pet);
   const today = todayISO();
@@ -374,27 +378,32 @@ function PassportView({
         )
       )}
 
-      {!inVet && (
-      <div className="grid grid-cols-2 gap-3">
-        <PrimaryButton
-          className="col-span-2"
-          onClick={() =>
-            printReport(`${pet.name} — ${t.ppTitle} ${todayISO()}`, () => toast.error(t.hPrintFail))
-          }
-        >
-          <Printer className="h-4 w-4" /> {t.ppPrint}
-        </PrimaryButton>
-        <GhostButton onClick={() => void share()}>
-          <Share2 className="h-4 w-4" /> {t.ppShare}
-        </GhostButton>
-        <GhostButton onClick={() => void copy()}>
-          <Copy className="h-4 w-4" /> {t.ppCopy}
-        </GhostButton>
-      </div>
-      )}
+      {!inVet &&
+        (canExport ? (
+          <div className="grid grid-cols-2 gap-3">
+            <PrimaryButton
+              className="col-span-2"
+              onClick={() =>
+                printReport(`${pet.name} — ${t.ppTitle} ${todayISO()}`, () =>
+                  toast.error(t.hPrintFail),
+                )
+              }
+            >
+              <Printer className="h-4 w-4" /> {t.ppPrint}
+            </PrimaryButton>
+            <GhostButton onClick={() => void share()}>
+              <Share2 className="h-4 w-4" /> {t.ppShare}
+            </GhostButton>
+            <GhostButton onClick={() => void copy()}>
+              <Copy className="h-4 w-4" /> {t.ppCopy}
+            </GhostButton>
+          </div>
+        ) : (
+          <UpgradePrompt />
+        ))}
 
       <p className="text-xs text-muted-foreground">{t.ppDisclaimer}</p>
-      <PassportPrint pet={pet} />
+      {canExport && <PassportPrint pet={pet} />}
     </>
   );
 }

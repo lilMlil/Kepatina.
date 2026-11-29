@@ -1,3 +1,6 @@
+import { plusCopy } from "@/lib/plus-i18n";
+import { canUse, usePlus } from "@/lib/plus";
+import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
@@ -35,6 +38,7 @@ export const Route = createFileRoute("/profile")({
 });
 
 function ProfilePage() {
+  const { plus } = usePlus();
   const { t, owner, setOwner, user, signOut, pets, settings, family, deleteAccount, recovery } =
     useApp();
   const c = accountCopy[settings.lang];
@@ -95,9 +99,16 @@ function ProfilePage() {
             <p className="text-sm">
               {t.signedInAs} <b>{user.email}</b>
             </p>
-            <p className="flex items-center gap-2 text-sm font-semibold text-safe">
-              <Cloud className="h-4 w-4" /> {t.synced}
-            </p>
+            {canUse(plus, "cloud") ? (
+              <p className="flex items-center gap-2 text-sm font-semibold text-safe">
+                <Cloud className="h-4 w-4" /> {t.synced}
+              </p>
+            ) : (
+              <div>
+                <p className="text-sm">{plusCopy[settings.lang].benefits[2]}</p>
+                <UpgradePrompt />
+              </div>
+            )}
             <GhostButton onClick={() => void signOut()}>
               <LogOut className="h-4 w-4" /> {t.signOut}
             </GhostButton>
@@ -314,6 +325,8 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 function FamilyCard() {
+  const { plus } = usePlus();
+  const canShare = canUse(plus, "family");
   const {
     t,
     user,
@@ -438,50 +451,58 @@ function FamilyCard() {
           >
             {t.famChatOpen}
           </Link>
-          <div className="space-y-1">
-            <p className="text-xs font-bold text-muted-foreground">{t.famCode}</p>
-            <div className="flex items-center gap-2">
-              <span className="min-w-0 flex-1 rounded-2xl bg-secondary px-3 py-3 text-center font-mono text-lg font-bold tracking-widest text-primary">
-                {formatCode(family.code)}
-              </span>
-              <GhostButton
-                aria-label={t.famCopy}
-                onClick={async () => {
-                  if (await copyText(family.code)) toast.success(t.famCopied);
-                  else toast.error(t.famError);
-                }}
-              >
-                <Copy className="h-4 w-4" />
-              </GhostButton>
-              <GhostButton
-                aria-label={t.famShare}
-                onClick={async () => {
-                  const text = t.famShareText.replace("{code}", formatCode(family.code));
-                  const shared = await shareText(t.famTitle, text);
-                  // no share sheet available (some browsers): copy the message instead
-                  if (!shared && (await copyText(text))) toast.success(t.famCopied);
-                }}
-              >
-                <Share2 className="h-4 w-4" />
-              </GhostButton>
+          {canShare ? (
+            <div className="space-y-1">
+              <p className="text-xs font-bold text-muted-foreground">{t.famCode}</p>
+              <div className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 rounded-2xl bg-secondary px-3 py-3 text-center font-mono text-lg font-bold tracking-widest text-primary">
+                  {formatCode(family.code)}
+                </span>
+                <GhostButton
+                  aria-label={t.famCopy}
+                  onClick={async () => {
+                    if (await copyText(family.code)) toast.success(t.famCopied);
+                    else toast.error(t.famError);
+                  }}
+                >
+                  <Copy className="h-4 w-4" />
+                </GhostButton>
+                <GhostButton
+                  aria-label={t.famShare}
+                  onClick={async () => {
+                    const text = t.famShareText.replace("{code}", formatCode(family.code));
+                    const shared = await shareText(t.famTitle, text);
+                    // no share sheet available (some browsers): copy the message instead
+                    if (!shared && (await copyText(text))) toast.success(t.famCopied);
+                  }}
+                >
+                  <Share2 className="h-4 w-4" />
+                </GhostButton>
+              </div>
+              <p className="text-xs text-muted-foreground">{t.famCodeHint}</p>
+              {isOwner && (
+                <button
+                  className="flex items-center gap-1 pt-1 text-xs font-bold text-primary disabled:opacity-50"
+                  disabled={!online}
+                  onClick={() =>
+                    ask(t.famRegen, t.famRegenQ, t.famRegen, () => {
+                      void regenerateCode().then((ok) =>
+                        ok ? toast.success(t.famCodeNew) : toast.error(t.famError),
+                      );
+                    })
+                  }
+                >
+                  <RefreshCw className="h-3.5 w-3.5" /> {t.famRegen}
+                </button>
+              )}
             </div>
-            <p className="text-xs text-muted-foreground">{t.famCodeHint}</p>
-            {isOwner && (
-              <button
-                className="flex items-center gap-1 pt-1 text-xs font-bold text-primary disabled:opacity-50"
-                disabled={!online}
-                onClick={() =>
-                  ask(t.famRegen, t.famRegenQ, t.famRegen, () => {
-                    void regenerateCode().then((ok) =>
-                      ok ? toast.success(t.famCodeNew) : toast.error(t.famError),
-                    );
-                  })
-                }
-              >
-                <RefreshCw className="h-3.5 w-3.5" /> {t.famRegen}
-              </button>
-            )}
-          </div>
+          ) : (
+            <div className="space-y-1">
+              <p className="text-xs font-bold text-muted-foreground">{t.famCode}</p>
+              <p className="font-mono font-bold">{formatCode(family.code)}</p>
+              <UpgradePrompt />
+            </div>
+          )}
           <div className="space-y-1">
             <p className="text-xs font-bold text-muted-foreground">
               {t.famMembers} · {family.members.length}/{FAMILY_MAX_MEMBERS}
@@ -582,7 +603,7 @@ function FamilyCard() {
             {t.famLeave}
           </GhostButton>
         </>
-      ) : (
+      ) : canShare ? (
         <>
           <PrimaryButton
             className="w-full"
@@ -624,6 +645,8 @@ function FamilyCard() {
             </GhostButton>
           </form>
         </>
+      ) : (
+        <UpgradePrompt />
       )}
       {dialog}
     </Card>

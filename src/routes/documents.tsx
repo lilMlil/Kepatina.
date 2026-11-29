@@ -1,3 +1,5 @@
+import { canUse, usePlus } from "@/lib/plus";
+import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -241,7 +243,9 @@ function DocumentSheet({
   records: RecordOption[];
   onClose: () => void;
 }) {
-  const { t, addDocument, updateDocuments } = useApp();
+  const { t, documents, addDocument, updateDocuments } = useApp();
+  const { plus } = usePlus();
+  const canAdd = canUse(plus, "addDocument", documents.length);
   const fileInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const [date, setDate] = useState(entry?.date ?? todayISO());
@@ -263,10 +267,12 @@ function DocumentSheet({
   };
 
   const save = async () => {
+    if (saving || (!entry && !canAdd)) return;
     if (!title.trim()) return setError(t.documentsNeedName);
     if (!date) return setError(t.memoryNeedDate);
     if (!entry && !file) return setError(t.documentsNeedFile);
-    if (file && (!file.size || file.size > MAX_LOCAL_FILE_BYTES)) return setError(t.memoryFileLimit);
+    if (file && (!file.size || file.size > MAX_LOCAL_FILE_BYTES))
+      return setError(t.memoryFileLimit);
     setSaving(true);
     try {
       let stored: StoredFile | undefined;
@@ -301,7 +307,7 @@ function DocumentSheet({
         );
         toast.success(t.documentsEditSaved);
       } else if (stored) {
-        addDocument({
+        const added = addDocument({
           petId,
           date,
           title: title.trim(),
@@ -310,6 +316,11 @@ function DocumentSheet({
           recordKind: chosenRecord?.kind,
           recordId: chosenRecord?.id,
         });
+        if (!added) {
+          await deleteLocalFiles([stored]);
+          onClose();
+          return;
+        }
         toast.success(t.documentsSaved);
       }
       onClose();
@@ -328,16 +339,18 @@ function DocumentSheet({
       title={entry ? t.documentsEdit : t.documentsAdd}
       onClose={onClose}
       footer={
-        <PrimaryButton className="w-full" disabled={saving} onClick={() => void save()}>
-          {t.documentsSave}
-        </PrimaryButton>
+        !entry && !canAdd ? (
+          <UpgradePrompt documentsFull={plus} />
+        ) : (
+          <PrimaryButton className="w-full" disabled={saving} onClick={() => void save()}>
+            {t.documentsSave}
+          </PrimaryButton>
+        )
       }
     >
       <div className="space-y-4 pt-1">
         <div className="space-y-2">
-          <p className="text-sm font-bold">
-            {entry ? t.documentsCurrentFile : t.documentsFile}
-          </p>
+          <p className="text-sm font-bold">{entry ? t.documentsCurrentFile : t.documentsFile}</p>
           <input
             ref={fileInput}
             type="file"
@@ -458,6 +471,7 @@ function DocumentSheet({
 type SheetState = { mode: "add" } | { mode: "edit"; id: string };
 
 function DocumentsPage() {
+  const { plus } = usePlus();
   const {
     t,
     pets,
@@ -546,8 +560,7 @@ function DocumentsPage() {
   };
 
   const previewEntry = previewId ? all.find((entry) => entry.id === previewId) : undefined;
-  const editEntry =
-    sheet?.mode === "edit" ? all.find((entry) => entry.id === sheet.id) : undefined;
+  const editEntry = sheet?.mode === "edit" ? all.find((entry) => entry.id === sheet.id) : undefined;
 
   const actionClass =
     "flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold active:bg-secondary";
@@ -583,9 +596,13 @@ function DocumentsPage() {
             </div>
           )}
 
-          <PrimaryButton className="w-full" onClick={() => setSheet({ mode: "add" })}>
-            <Plus className="h-5 w-5" aria-hidden="true" /> {t.documentsAdd}
-          </PrimaryButton>
+          {canUse(plus, "addDocument", documents.length) ? (
+            <PrimaryButton className="w-full" onClick={() => setSheet({ mode: "add" })}>
+              <Plus className="h-5 w-5" aria-hidden="true" /> {t.documentsAdd}
+            </PrimaryButton>
+          ) : (
+            <UpgradePrompt documentsFull={plus} />
+          )}
 
           {all.length > 0 && (
             <div className="space-y-3">

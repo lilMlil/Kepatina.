@@ -171,6 +171,12 @@ function SettingsPage() {
         </div>
       </Card>
       <Link
+        to="/plus"
+        className="flex items-center gap-2 rounded-3xl border bg-card p-4 font-bold text-primary shadow-soft"
+      >
+        Ķepatiņa Plus
+      </Link>
+      <Link
         to="/privacy"
         className="flex items-center gap-2 rounded-3xl border bg-card p-4 font-bold shadow-soft"
       >

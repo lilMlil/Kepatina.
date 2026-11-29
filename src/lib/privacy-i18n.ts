@@ -27,7 +27,7 @@ export function fillPrivacy(text: string): string {
 export const privacyDocs: Record<Lang, PrivacyDoc> = {
   lv: {
     title: "Privātuma politika",
-    updated: "Atjaunota: 2026. gada 18. novembrī",
+    updated: "Atjaunota: 2026. gada 29. novembrī",
     linkLabel: "Privātuma politika",
     agree: "Reģistrējoties tu piekrīti privātuma politikai:",
     intro:
@@ -53,8 +53,8 @@ export const privacyDocs: Record<Lang, PrivacyDoc> = {
       {
         h: "3. Kur dati tiek glabāti",
         p: [
-          "Pēc noklusējuma visi dati glabājas tikai tavā ierīcē. Ja tu neesi pieteicies kontā, mēs tos nesaņemam un nekur nesūtām.",
-          "Ja izveido kontu, datu kopija tiek sinhronizēta mākonī (pakalpojums Supabase), lai tu varētu lietot vairākas ierīces un ģimenes režīmu. Supabase darbojas kā mūsu datu apstrādātājs; dati var tikt glabāti uz tā un tā infrastruktūras partneru serveriem. Ja dati tiek pārsūtīti ārpus ES/EEZ, tiek izmantoti atbilstoši aizsardzības mehānismi (piemēram, standarta līguma klauzulas).",
+          "Mājdzīvnieku un aprūpes dati pēc noklusējuma glabājas tavā ierīcē.",
+          "Ja pieraksties kontā un lieto Plus, datu kopija tiek sinhronizēta mākonī (pakalpojums Supabase), lai tu varētu lietot vairākas ierīces un ģimenes režīmu. Supabase darbojas kā mūsu datu apstrādātājs; dati var tikt glabāti uz tā un tā infrastruktūras partneru serveriem. Ja dati tiek pārsūtīti ārpus ES/EEZ, tiek izmantoti atbilstoši aizsardzības mehānismi (piemēram, standarta līguma klauzulas).",
           "Datu apstrādes tiesiskais pamats: lietotnes pakalpojuma sniegšana (VDAR 6. panta 1. punkta b) apakšpunkts), tava piekrišana atrašanās vietai un paziņojumiem (a) apakšpunkts) un pakalpojuma drošība (f) apakšpunkts).",
         ],
       },
@@ -80,7 +80,7 @@ export const privacyDocs: Record<Lang, PrivacyDoc> = {
           "Ģimenes režīms: ja izveido ģimeni vai pievienojies tai ar kodu, visi ģimenes dalībnieki redz un var mainīt kopīgos datus (mājdzīvniekus, atgādinājumus, ierakstus) un redz ģimenes sarakstes ziņas, fotoattēlus, video un balss ziņas. Dalībnieki redz arī cits cita e-pasta adreses. Dalībnieku iesaukas ir privātas — tās redzi tikai tu. Ģimenes kodu dod tikai tiem, kam uzticies.",
           "QR birka pazudušam dzīvniekam: informācija, ko tu izvēlies (dzīvnieka vārds, tavs vārds un tālrunis, veterinārārsta tālrunis, piezīme), tiek ierakstīta pašā QR kodā. Ikviens, kas to noskenē, to redzēs. Ieraksti tikai to, ko esi gatavs parādīt.",
           "Kopīgošana un datu kopija: faili un teksti, ko tu saglabā vai nosūti ar “Kopīgot”, ir tavā kontrolē. Datu kopijas fails nav šifrēts — glabā to drošā vietā.",
-          "Pakalpojumu sniedzēji: Supabase (konti un datubāze) un Overpass serveri (klīniku meklēšana). Citiem trešajiem personām dati netiek nodoti.",
+          "Pakalpojumu sniedzēji: Supabase (konti un datubāze) un Overpass serveri (klīniku meklēšana). Mobilajā lietotnē RevenueCat pārbauda piekļuvi Plus, izmantojot nejauši ģenerētu identifikatoru un informāciju par pirkumiem. Maksājumus apstrādā Google Play vai Apple App Store.",
         ],
       },
       {
@@ -130,7 +130,7 @@ export const privacyDocs: Record<Lang, PrivacyDoc> = {
   },
   en: {
     title: "Privacy policy",
-    updated: "Last updated: 18 November 2026",
+    updated: "Last updated: 29 November 2026",
     linkLabel: "Privacy policy",
     agree: "By signing up you agree to the privacy policy:",
     intro:
@@ -156,8 +156,8 @@ export const privacyDocs: Record<Lang, PrivacyDoc> = {
       {
         h: "3. Where the data is stored",
         p: [
-          "By default all data stays on your device only. If you are not signed in, we do not receive it and it is not sent anywhere.",
-          "If you create an account, a copy is synced to the cloud (Supabase) so you can use several devices and the family feature. Supabase acts as our data processor; data may be stored on its servers and those of its infrastructure partners. Where data leaves the EU/EEA, appropriate safeguards (for example standard contractual clauses) apply.",
+          "Pet and care data is stored on your device by default.",
+          "If you sign in and have Plus, a copy is synced to the cloud (Supabase) so you can use several devices and the family feature. Supabase acts as our data processor; data may be stored on its servers and those of its infrastructure partners. Where data leaves the EU/EEA, appropriate safeguards (for example standard contractual clauses) apply.",
           "Legal bases (GDPR): providing the app’s service (Art. 6(1)(b)), your consent for location and notifications (Art. 6(1)(a)) and security of the service (Art. 6(1)(f)).",
         ],
       },
@@ -183,7 +183,7 @@ export const privacyDocs: Record<Lang, PrivacyDoc> = {
           "Family mode: if you create or join a family with a code, every family member can see and edit the shared data (pets, reminders, records) and see family chat messages, photos, videos and voice messages. Members can also see each other’s e-mail addresses. Member nicknames are private and visible only to you. Share the family code only with people you trust.",
           "Lost-pet QR tag: the details you choose (pet name, your name and phone, vet phone, note) are written into the QR code itself. Anyone who scans it will see them. Include only what you are happy to show.",
           "Sharing and backups: files and texts you save or send with “Share” are under your control. The backup file is not encrypted — keep it somewhere safe.",
-          "Service providers: Supabase (accounts and database) and Overpass servers (clinic search). Your data is not passed to any other third parties.",
+          "Service providers include Supabase (accounts and database) and Overpass servers (clinic search). In the mobile app, RevenueCat checks Plus access using a randomly generated identifier and purchase information. Google Play or the Apple App Store processes payments.",
         ],
       },
       {
@@ -233,7 +233,7 @@ export const privacyDocs: Record<Lang, PrivacyDoc> = {
   },
   ru: {
     title: "Политика конфиденциальности",
-    updated: "Обновлено: 18 ноября 2026 г.",
+    updated: "Обновлено: 29 ноября 2026 г.",
     linkLabel: "Политика конфиденциальности",
     agree: "Регистрируясь, вы соглашаетесь с политикой конфиденциальности:",
     intro:
@@ -259,8 +259,8 @@ export const privacyDocs: Record<Lang, PrivacyDoc> = {
       {
         h: "3. Где хранятся данные",
         p: [
-          "По умолчанию все данные хранятся только на вашем устройстве. Если вы не вошли в аккаунт, мы их не получаем и никуда не отправляем.",
-          "Если вы создаёте аккаунт, копия данных синхронизируется с облаком (Supabase), чтобы вы могли пользоваться несколькими устройствами и режимом «семья». Supabase выступает нашим обработчиком данных; данные могут храниться на его серверах и серверах его инфраструктурных партнёров. Если данные передаются за пределы ЕС/ЕЭЗ, применяются соответствующие гарантии (например, стандартные договорные положения).",
+          "Данные о питомцах и уходе по умолчанию хранятся на вашем устройстве.",
+          "Если вы вошли в аккаунт и у вас есть Plus, копия данных синхронизируется с облаком (Supabase), чтобы вы могли пользоваться несколькими устройствами и режимом «семья». Supabase выступает нашим обработчиком данных; данные могут храниться на его серверах и серверах его инфраструктурных партнёров. Если данные передаются за пределы ЕС/ЕЭЗ, применяются соответствующие гарантии (например, стандартные договорные положения).",
           "Правовые основания (GDPR): предоставление сервиса приложения (ст. 6(1)(b)), ваше согласие на геолокацию и уведомления (ст. 6(1)(a)) и безопасность сервиса (ст. 6(1)(f)).",
         ],
       },
@@ -286,7 +286,7 @@ export const privacyDocs: Record<Lang, PrivacyDoc> = {
           "Режим «семья»: если вы создаёте семью или входите в неё по коду, все участники видят и могут изменять общие данные (питомцев, напоминания, записи), а также читать сообщения, фото, видео и голосовые сообщения семейного чата. Участники также видят адреса электронной почты друг друга. Прозвища участников видны только вам. Давайте код семьи только тем, кому доверяете.",
           "QR-жетон потерянного питомца: выбранные вами сведения (кличка, ваше имя и телефон, телефон ветеринара, заметка) записываются прямо в QR-код. Любой, кто его отсканирует, их увидит. Указывайте только то, что готовы показать.",
           "Поделиться и резервная копия: файлы и тексты, которые вы сохраняете или отправляете через «Поделиться», находятся под вашим контролем. Файл резервной копии не зашифрован — храните его в надёжном месте.",
-          "Поставщики услуг: Supabase (аккаунты и база данных) и серверы Overpass (поиск клиник). Другим третьим лицам данные не передаются.",
+          "Поставщики услуг включают Supabase (аккаунты и база данных) и серверы Overpass (поиск клиник). В мобильном приложении RevenueCat проверяет доступ к Plus по случайно сгенерированному идентификатору и сведениям о покупках. Платежи обрабатывает Google Play или Apple App Store.",
         ],
       },
       {
@@ -336,7 +336,7 @@ export const privacyDocs: Record<Lang, PrivacyDoc> = {
   },
   fr: {
     title: "Politique de confidentialité",
-    updated: "Dernière mise à jour : 18 novembre 2026",
+    updated: "Dernière mise à jour : 29 novembre 2026",
     linkLabel: "Politique de confidentialité",
     agree: "En vous inscrivant, vous acceptez la politique de confidentialité :",
     intro:
@@ -362,8 +362,8 @@ export const privacyDocs: Record<Lang, PrivacyDoc> = {
       {
         h: "3. Où les données sont stockées",
         p: [
-          "Par défaut, toutes les données restent uniquement sur votre appareil. Si vous n’êtes pas connecté, nous ne les recevons pas et elles ne sont envoyées nulle part.",
-          "Si vous créez un compte, une copie est synchronisée dans le cloud (Supabase) pour que vous puissiez utiliser plusieurs appareils et le mode famille. Supabase agit comme notre sous-traitant ; les données peuvent être hébergées sur ses serveurs et ceux de ses partenaires d’infrastructure. Lorsque des données quittent l’UE/EEE, des garanties appropriées (par exemple des clauses contractuelles types) s’appliquent.",
+          "Les données des animaux et de leurs soins sont stockées sur votre appareil par défaut.",
+          "Si vous êtes connecté et avez Plus, une copie est synchronisée dans le cloud (Supabase) pour que vous puissiez utiliser plusieurs appareils et le mode famille. Supabase agit comme notre sous-traitant ; les données peuvent être hébergées sur ses serveurs et ceux de ses partenaires d’infrastructure. Lorsque des données quittent l’UE/EEE, des garanties appropriées (par exemple des clauses contractuelles types) s’appliquent.",
           "Bases légales (RGPD) : fourniture du service de l’application (art. 6, par. 1, b), votre consentement pour la localisation et les notifications (art. 6, par. 1, a) et la sécurité du service (art. 6, par. 1, f).",
         ],
       },
@@ -389,7 +389,7 @@ export const privacyDocs: Record<Lang, PrivacyDoc> = {
           "Mode famille : si vous créez une famille ou la rejoignez avec un code, chaque membre peut voir et modifier les données partagées (animaux, rappels, dossiers) et consulter les messages, photos, vidéos et vocaux de la discussion familiale. Les membres voient aussi les adresses e-mail des autres. Les surnoms des membres ne sont visibles que par vous. Ne donnez le code qu’aux personnes de confiance.",
           "Plaque QR d’animal perdu : les informations que vous choisissez (nom de l’animal, votre nom et téléphone, téléphone du vétérinaire, note) sont écrites dans le QR code lui-même. Toute personne qui le scanne les verra. N’indiquez que ce que vous acceptez de montrer.",
           "Partage et sauvegarde : les fichiers et textes que vous enregistrez ou envoyez via « Partager » restent sous votre contrôle. Le fichier de sauvegarde n’est pas chiffré — conservez-le en lieu sûr.",
-          "Prestataires : Supabase (comptes et base de données) et serveurs Overpass (recherche de cliniques). Vos données ne sont transmises à aucun autre tiers.",
+          "Les prestataires comprennent Supabase (comptes et base de données) et les serveurs Overpass (recherche de cliniques). Dans l’application mobile, RevenueCat vérifie l’accès à Plus à l’aide d’un identifiant généré aléatoirement et des informations d’achat. Google Play ou l’App Store d’Apple traite les paiements.",
         ],
       },
       {

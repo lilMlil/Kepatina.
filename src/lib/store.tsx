@@ -27,6 +27,8 @@ import {
 } from "./native/notifications";
 import { applyStatusBarTheme, isNative, RECOVERY_EVENT, RECOVERY_KEY } from "./native/platform";
 import { accountCopy } from "./account-i18n";
+import { billing } from "./billing";
+import { canUse, usePlus } from "./plus";
 import type { MedCourse } from "./meds";
 import type { Expense } from "./expenses";
 import { deleteLocalFiles, listLocalFiles, restoreLocalFiles, type StoredFile } from "./media";
@@ -57,6 +59,7 @@ interface Settings {
 const STATE_KEY = "kepatina/state-v1";
 const SETTINGS_KEY = "kepatina/settings-v1";
 const SYNCED_KEY = "kepatina/synced-user";
+const CLOUD_PAUSED_KEY = "kepatina/cloud-paused-user";
 const BEFORE_RESTORE_KEY = "kepatina/state-before-restore";
 
 function mergeById<T extends { id: string }>(local: T[] = [], remote: T[] = []): T[] {
@@ -181,7 +184,7 @@ interface Ctx extends SavedState {
   /** Changes the memories in one step (edit an entry, move photos between albums, ...). */
   updateMemories: (update: (memories: MemoryEntry[]) => MemoryEntry[]) => void;
   removeMemory: (id: string) => Promise<boolean>;
-  addDocument: (document: Omit<DocumentEntry, "id">) => void;
+  addDocument: (document: Omit<DocumentEntry, "id">) => boolean;
   /** Changes the documents in one step (edit title, category, linked record, ...). */
   updateDocuments: (update: (documents: DocumentEntry[]) => DocumentEntry[]) => void;
   removeDocument: (id: string) => Promise<boolean>;
@@ -214,6 +217,9 @@ const AppCtx = createContext<Ctx | null>(null);
 const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const { plus } = usePlus();
+  const cloudAllowed = canUse(plus, "cloud");
+  const pendingDocumentIds = useRef(new Set<string>());
   const [state, setState] = useState<SavedState>(emptyState);
   const [settings, setSettings] = useState<Settings>({ theme: "light", lang: "lv" });
   const [ready, setReady] = useState(false);
@@ -258,6 +264,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     window.addEventListener(RECOVERY_EVENT, on);
     return () => window.removeEventListener(RECOVERY_EVENT, on);
   }, []);
+
+  useEffect(() => {
+    const refresh = () => {
+      void billing.getEntitlement();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    refresh();
+    window.addEventListener("online", refresh);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("online", refresh);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+
+  useEffect(() => {
+    for (const document of state.documents) pendingDocumentIds.current.delete(document.id);
+  }, [state.documents]);
 
   // Load local data
   useEffect(() => {
@@ -355,6 +381,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Existing family membership and history remain accessible with cloud sync paused.
+  useEffect(() => {
+    if (cloudAllowed || !ready || !user) return;
+    remoteLoaded.current = null;
+    try {
+      localStorage.setItem(CLOUD_PAUSED_KEY, user.id);
+    } catch {
+      // Local data remains usable if storage is unavailable.
+    }
+    if (!online) return;
+    let cancelled = false;
+    void loadFamily(user.id).then((result) => {
+      if (!cancelled && result && result !== "error") {
+        setFamily((current) => (sameFamily(current, result.info) ? current : result.info));
+        const shared = familySharedState(result.data, result.info.sharedPetOwners);
+        if (shared.pets.length) setState((current) => mergeStates(shared, current));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [cloudAllowed, ready, user, online, loadFamily]);
+
   const hasContent = (d: Partial<SavedState> | undefined): d is Partial<SavedState> =>
     !!(
       d &&
@@ -375,17 +424,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // On sign-in (or reconnect): restore the user's archive, migrate legacy rows, or back up local data.
   useEffect(() => {
-    if (!ready || !user || !online || remoteLoaded.current === user.id) return;
+    if (!cloudAllowed || !ready || !user || !online || remoteLoaded.current === user.id) return;
     let cancelled = false;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     const tryAgainLater = () => {
       retryTimer = setTimeout(() => setSyncRetry((n) => n + 1), 15000);
     };
     (async () => {
-      let localState = stateRef.current;
+      let sameLocalAccount = true;
+      let keepLocalChanges = true;
       try {
         const previousUserId = localStorage.getItem(SYNCED_KEY);
-        if (previousUserId && previousUserId !== user.id) localState = emptyState;
+        sameLocalAccount = !previousUserId || previousUserId === user.id;
+        keepLocalChanges = !previousUserId || localStorage.getItem(CLOUD_PAUSED_KEY) === user.id;
       } catch {
         /* local state is still the best available source if storage is unavailable */
       }
@@ -415,6 +466,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           : [];
       let personal: SavedState = emptyState;
       let restoredSettings: Settings | undefined;
+      let mergedLocalChanges = false;
       let legacyRowExists = false;
       if (backupNames.length) {
         let archiveRestored = false;
@@ -440,8 +492,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
               },
             });
             if (cancelled) return;
-            personal = restoredState ?? contents.state;
-            restoredSettings = archiveSettings ?? contents.settings;
+            const restored = restoredState ?? contents.state;
+            const local = sameLocalAccount ? stateRef.current : emptyState;
+            const personalLocal = fam
+              ? personalFamilyData(local, fam.info.sharedPetOwners, user.id)
+              : local;
+            mergedLocalChanges = keepLocalChanges && hasBackupContent(personalLocal);
+            personal = mergedLocalChanges ? mergeStates(restored, personalLocal) : restored;
+            restoredSettings = mergedLocalChanges
+              ? undefined
+              : (archiveSettings ?? contents.settings);
             recoveredPreviousArchive.current = backupName === "backup.prev.zip";
             archiveRestored = true;
             break;
@@ -474,6 +534,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           return;
         }
         legacyRowExists = Boolean(legacy);
+        const localState = sameLocalAccount ? stateRef.current : emptyState;
         const legacyState = validateLegacyState(legacy?.data);
         personal =
           legacyState && hasBackupContent(legacyState)
@@ -482,11 +543,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (fam) personal = personalFamilyData(personal, fam.info.sharedPetOwners, user.id);
         if (hasBackupContent(personal)) {
           try {
+            const files = await listLocalFiles();
+            if (cancelled || !canUse(billing.getSnapshot().plus, "cloud")) return;
             await persistBackupArchive(
               user.id,
               personal,
               settings,
-              await listLocalFiles(),
+              files,
               supabase.storage.from("user-backups"),
             );
             if (legacyRowExists) {
@@ -503,7 +566,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           }
         }
       }
-      if (cancelled) return;
+      if (cancelled || !canUse(billing.getSnapshot().plus, "cloud")) return;
       if (restoredSettings) setSettings(restoredSettings);
       if (fam) {
         const familyInfo = { ...fam.info, sharedPetOwners: { ...fam.info.sharedPetOwners } };
@@ -511,7 +574,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         lastPushed.current = hasContent(fam.data)
           ? JSON.stringify({ ...fam.data, sharedPetOwners: familyInfo.sharedPetOwners })
           : "";
-        setState(mergeStates(personal, familySharedState(fam.data, familyInfo.sharedPetOwners)));
+        const shared = familySharedState(fam.data, familyInfo.sharedPetOwners);
+        setState(
+          mergedLocalChanges ? mergeStates(shared, personal) : mergeStates(personal, shared),
+        );
       } else {
         setFamily(null);
         setState(personal);
@@ -527,17 +593,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       if (retryTimer) clearTimeout(retryTimer);
     };
-  }, [user, ready, online, loadFamily, syncRetry, settings]);
+  }, [user, ready, online, loadFamily, syncRetry, settings, cloudAllowed]);
 
   // Live updates from other family members
   useEffect(() => {
-    if (!family) return;
+    if (!cloudAllowed || !family) return;
     const channel = supabase
       .channel(`family-${family.id}-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "families", filter: `id=eq.${family.id}` },
         (payload) => {
+          if (!canUse(billing.getSnapshot().plus, "family")) return;
           const row = payload.new as {
             data?: FamilyData;
             invite_code?: string;
@@ -593,11 +660,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
     // only the family's identity matters here — not its member list or code
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [family?.id]);
+  }, [family?.id, cloudAllowed]);
 
   // Keep the private archive current (debounced); retries after failures and reconnects.
   useEffect(() => {
-    if (!user || !online || remoteLoaded.current !== user.id) return;
+    if (!cloudAllowed || !user || !online || remoteLoaded.current !== user.id) return;
     const lang = settings.lang;
     const pushFailed = () => {
       lastPushed.current = "";
@@ -607,30 +674,41 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
       setTimeout(() => setSyncRetry((n) => n + 1), 20000);
     };
+    let cancelled = false;
     const h = setTimeout(() => {
       void (async () => {
+        if (cancelled || !canUse(billing.getSnapshot().plus, "cloud")) return;
         const personalState = family
           ? personalFamilyData(state, family.sharedPetOwners, user.id)
           : state;
         if (hasBackupContent(personalState)) {
           try {
+            const files = await listLocalFiles();
+            if (cancelled || !canUse(billing.getSnapshot().plus, "cloud")) return;
             await persistBackupArchive(
               user.id,
               personalState,
               settings,
-              await listLocalFiles(),
+              files,
               supabase.storage.from("user-backups"),
               recoveredPreviousArchive.current,
             );
             recoveredPreviousArchive.current = false;
             syncWarned.current = false;
+            try {
+              if (!cancelled && localStorage.getItem(CLOUD_PAUSED_KEY) === user.id) {
+                localStorage.removeItem(CLOUD_PAUSED_KEY);
+              }
+            } catch {
+              // A later sync can retry clearing the local pause marker.
+            }
           } catch (error) {
             console.error("[backup] archive upload failed", error);
             pushFailed();
             return;
           }
         }
-        if (family) {
+        if (family && !cancelled && canUse(billing.getSnapshot().plus, "family")) {
           const sharedData = sharedFamilyData(state, family.sharedPetOwners);
           const sharedJson = JSON.stringify(sharedData);
           if (sharedJson === lastPushed.current) {
@@ -650,8 +728,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
       })();
     }, 800);
-    return () => clearTimeout(h);
-  }, [state, user, online, family, syncRetry, settings]);
+    return () => {
+      cancelled = true;
+      clearTimeout(h);
+    };
+  }, [state, user, online, family, syncRetry, settings, cloudAllowed]);
 
   /** Re-reads the member list / code / owner. If we were removed from the family, go back to personal mode. */
   const refreshFamily = useCallback(async () => {
@@ -690,7 +771,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [family?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const createFamily = useCallback(async () => {
-    if (!user) return false;
+    if (!user || !canUse(billing.getSnapshot().plus, "family")) return false;
     const initialData = sharedFamilyData(emptyState, {});
     const { error } = await supabase.rpc("create_family", { initial: initialData as never });
     if (error) return false;
@@ -702,6 +783,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setPetShared = useCallback(
     (petId: string, shared: boolean) => {
       if (!user || !family) return false;
+      if (!canUse(billing.getSnapshot().plus, "family")) return false;
       const currentOwner = family.sharedPetOwners[petId];
       if (shared) {
         if (currentOwner) return currentOwner === user.id || family.ownerId === user.id;
@@ -729,6 +811,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const joinFamily = useCallback(async (code: string): Promise<JoinError | null> => {
+    if (!canUse(billing.getSnapshot().plus, "family")) return "error";
     const { data, error } = await supabase.rpc("join_family", { code });
     if (error) {
       const m = error.message.toLowerCase();
@@ -789,6 +872,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const regenerateCode = useCallback(async (): Promise<boolean> => {
+    if (!canUse(billing.getSnapshot().plus, "family")) return false;
     const { data, error } = await supabase.rpc("regenerate_invite_code");
     if (error || !data) return false;
     setFamily((cur) => (cur ? { ...cur, code: data } : cur));
@@ -911,7 +995,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       photo,
       createdAt: new Date().toISOString(),
     };
-    setState((s) => ({ ...s, pets: [...s.pets, pet], selectedPetId: s.selectedPetId ?? pet.id }));
+    setState((s) =>
+      canUse(billing.getSnapshot().plus, "addPet", s.pets.length)
+        ? { ...s, pets: [...s.pets, pet], selectedPetId: s.selectedPetId ?? pet.id }
+        : s,
+    );
   }, []);
 
   const updatePet = useCallback((id: string, patch: Partial<Pet>) => {
@@ -1084,11 +1172,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setState((s) => ({ ...s, memories: [...s.memories, { ...memory, id: makeId() }] })),
       updateMemories: (update) => setState((s) => ({ ...s, memories: update(s.memories) })),
       removeMemory,
-      addDocument: (document) =>
-        setState((s) => ({
-          ...s,
-          documents: [...s.documents, { ...document, id: makeId() }],
-        })),
+      addDocument: (document) => {
+        const count = stateRef.current.documents.length + pendingDocumentIds.current.size;
+        if (!canUse(billing.getSnapshot().plus, "addDocument", count)) return false;
+        const id = makeId();
+        pendingDocumentIds.current.add(id);
+        setState((s) => ({ ...s, documents: [...s.documents, { ...document, id }] }));
+        return true;
+      },
       updateDocuments: (update) => setState((s) => ({ ...s, documents: update(s.documents) })),
       removeDocument,
       addMed: (m) =>
