@@ -180,10 +180,10 @@ const CHAT_LABELS = {
 const MAX_ZOOM = 5;
 
 function touchDistance(touches: TouchList) {
-  return Math.hypot(
-    touches[0].clientX - touches[1].clientX,
-    touches[0].clientY - touches[1].clientY,
-  );
+  const first = touches[0];
+  const second = touches[1];
+  if (!first || !second) return 0;
+  return Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY);
 }
 
 interface SheetAction {
@@ -400,14 +400,17 @@ function MediaViewer({
           onTouchStart: (event: React.TouchEvent) => {
             const g = gesture.current;
             if (event.touches.length === 2) {
+              const distance = touchDistance(event.touches);
+              if (!distance) return;
               g.mode = "pinch";
-              g.startDist = touchDistance(event.touches);
+              g.startDist = distance;
               g.startScale = scaleRef.current;
               g.moved = true;
               return;
             }
             if (event.touches.length === 1) {
               const touch = event.touches[0];
+              if (!touch) return;
               g.startX = touch.clientX;
               g.startY = touch.clientY;
               g.startOffX = offsetRef.current.x;
@@ -428,6 +431,7 @@ function MediaViewer({
             }
             if (event.touches.length !== 1) return;
             const touch = event.touches[0];
+            if (!touch) return;
             const dx = touch.clientX - g.startX;
             const dy = touch.clientY - g.startY;
             if (Math.abs(dx) + Math.abs(dy) > 8) g.moved = true;
@@ -443,6 +447,7 @@ function MediaViewer({
               // one finger left after a pinch: continue as a drag from here
               if (g.mode === "pinch" && event.touches.length === 1) {
                 const touch = event.touches[0];
+                if (!touch) return;
                 g.mode = scaleRef.current > 1 ? "pan" : "none";
                 g.startX = touch.clientX;
                 g.startY = touch.clientY;

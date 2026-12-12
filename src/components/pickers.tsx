@@ -54,7 +54,7 @@ const iso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
 
 function parseISO(v: string | undefined | null): { y: number; m: number; d: number } | null {
   const r = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(v ?? "");
-  if (!r) return null;
+  if (!r?.[1] || !r[2]) return null;
   return { y: +r[1], m: +r[2] - 1, d: r[3] ? +r[3] : 1 };
 }
 
@@ -81,8 +81,8 @@ function Field({
   onOpen,
   ariaLabel,
 }: {
-  label?: string;
-  className?: string;
+  label?: string | undefined;
+  className?: string | undefined;
   text: string;
   placeholder: string;
   icon: React.ReactNode;
@@ -444,10 +444,12 @@ export function TimeField({
   const { settings } = useApp();
   const c = copy[settings.lang];
   const m = /^(\d{1,2}):(\d{2})/.exec(value ?? "");
+  const hour = Number(m?.[1] ?? 8);
+  const minute = Number(m?.[2] ?? 0);
   const [open, setOpen] = useState(false);
-  const [h, setH] = useState(m ? +m[1] : 8);
-  const [min, setMin] = useState(m ? +m[2] : 0);
-  const text = m ? `${pad(+m[1])}:${m[2]}` : "";
+  const [h, setH] = useState(hour);
+  const [min, setMin] = useState(minute);
+  const text = m ? `${pad(hour)}:${pad(minute)}` : "";
   const step = (delta: number) => setMin((x) => (x + delta + 60) % 60);
   return (
     <>
@@ -459,8 +461,8 @@ export function TimeField({
         placeholder={c.pick}
         icon={<Clock className="h-5 w-5" />}
         onOpen={() => {
-          setH(m ? +m[1] : 8);
-          setMin(m ? +m[2] : 0);
+          setH(hour);
+          setMin(minute);
           setOpen(true);
         }}
       />

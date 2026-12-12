@@ -232,12 +232,13 @@ function AuthForm() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
+    const emailRedirectTo = mode === "up" ? authRedirectUrl() : undefined;
     const res =
       mode === "up"
         ? await supabase.auth.signUp({
             email,
             password: pw,
-            options: { emailRedirectTo: authRedirectUrl() },
+            options: emailRedirectTo ? { emailRedirectTo } : {},
           })
         : await supabase.auth.signInWithPassword({ email, password: pw });
     setBusy(false);
@@ -254,9 +255,11 @@ function AuthForm() {
       return;
     }
     setBusy(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: authRedirectUrl(),
-    });
+    const redirectTo = authRedirectUrl();
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      email.trim(),
+      redirectTo ? { redirectTo } : {},
+    );
     setBusy(false);
     if (error) toast.error(error.message);
     else toast.success(c.resetSent);

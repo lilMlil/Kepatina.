@@ -597,7 +597,7 @@ function VaccinesTab({ pet }: { pet: Pet }) {
           />
           <DateField
             label={t.hNextDue}
-            min={date || undefined}
+            {...(date ? { min: date } : {})}
             value={nextDue}
             onChange={setNextDue}
           />
