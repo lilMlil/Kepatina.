@@ -1,5 +1,4 @@
 import {PetPlanner} from "@/components/PetPlanner";
-import {CareTransfer} from "@/components/CareTransfer"
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   BookOpen,
@@ -201,8 +200,7 @@ function Home() {
         )}
       </section>
 
-      <PetPlanner />
-      <CareTransfer key={selectedPet?.id ?? pets[0]?.id} />
+      <PetPlanner navigation={carouselLabels} />
       {infoSlides.length > 0 && (
         <section>
           <Carousel prevLabel={carouselLabels[0]} nextLabel={carouselLabels[1]} items={infoSlides} />

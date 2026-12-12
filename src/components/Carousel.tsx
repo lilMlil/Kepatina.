@@ -4,10 +4,12 @@ import { cn } from "@/lib/utils";
 
 /** One card per screen: swipe or use the arrows; the last card wraps back to the first. */
 export function Carousel({
+  adaptiveHeight = false,
   items,
   prevLabel,
   nextLabel,
 }: {
+  adaptiveHeight?: boolean;
   items: ReactNode[];
   prevLabel: string;
   nextLabel: string;
@@ -43,7 +45,14 @@ export function Carousel({
         className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((item, i) => (
-          <div key={i} className="w-full shrink-0 snap-center snap-always">
+          <div
+            key={i}
+            inert={adaptiveHeight && i !== index}
+            className={cn(
+              "w-full min-w-0 shrink-0 snap-center snap-always",
+              adaptiveHeight && i !== index && "h-px overflow-hidden",
+            )}
+          >
             {item}
           </div>
         ))}

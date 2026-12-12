@@ -1,3 +1,5 @@
+import { Carousel } from "./Carousel";
+import { CareTransfer } from "./CareTransfer";
 import { useState, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -98,17 +100,14 @@ function useToday() {
   }, []);
   return today;
 }
-export function PetPlanner() {
+type Navigation = readonly [string, string];
+
+export function PetPlanner({ navigation }: { navigation: Navigation }) {
   const { selectedPet, pets } = useApp();
   const pet = selectedPet ?? pets[0];
   const today = useToday();
   if (!pet) return null;
-  return (
-    <div className="space-y-3" key={pet.id}>
-      <StockPanel key={today + JSON.stringify(pet.stock)} pet={pet} today={today} />
-      <Calendar pet={pet} today={today} />
-    </div>
-  );
+  return <PlannerCards key={pet.id} pet={pet} today={today} navigation={navigation} />;
 }
 function StockPanel({ pet, today }: { pet: Pet; today: string }) {
   const { settings, t, updatePet } = useApp();
@@ -187,7 +186,15 @@ function StockPanel({ pet, today }: { pet: Pet; today: string }) {
     </details>
   );
 }
-function Calendar({ pet, today }: { pet: Pet; today: string }) {
+function PlannerCards({
+  pet,
+  today,
+  navigation,
+}: {
+  pet: Pet;
+  today: string;
+  navigation: Navigation;
+}) {
   const { t, settings, reminders, visits, vaccines, weights, meds = [], expenses = [] } = useApp();
   const lang = settings.lang,
     l = labels[lang];
@@ -251,99 +258,112 @@ function Calendar({ pet, today }: { pet: Pet; today: string }) {
     .sort((a, b) => a.date.localeCompare(b.date));
   const diff = w.length > 1 ? w.at(-1)!.kg - w[0]!.kg : null;
   const monthName = start.toLocaleDateString(lang, { month: "long", year: "numeric" });
+  const calendar = (
+    <details className={box}>
+      <summary className="cursor-pointer font-bold text-primary">
+        {l[6]} · {pet.name}
+      </summary>
+      <div className="flex items-center justify-between">
+        <button className={button} aria-label={l[15]} onClick={() => setDate(prev)}>
+          ‹
+        </button>
+        <strong aria-live="polite">{monthName}</strong>
+        <button className={button} aria-label={l[16]} onClick={() => setDate(next)}>
+          ›
+        </button>
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-center">
+        {days.slice(0, 7).map((d, i) => (
+          <span key={d}>
+            {new Date(2026, 0, 5 + i).toLocaleDateString(lang, { weekday: "short" })}
+          </span>
+        ))}
+        {days.map((day, i) => (
+          <button
+            key={day}
+            style={i === 0 ? { gridColumnStart: ((start.getDay() + 6) % 7) + 1 } : undefined}
+            className={
+              "min-h-12 rounded-lg font-bold " +
+              (date === day
+                ? "bg-primary text-primary-foreground"
+                : day === today
+                  ? "border-2 border-primary"
+                  : "bg-secondary")
+            }
+            aria-label={day + " · " + events[i]!.length}
+            aria-pressed={day === date}
+            onClick={() => setDate(day)}
+          >
+            {i + 1}
+            <span className="block text-xs">{events[i]!.length ? "●" : " "}</span>
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button className={button} onClick={() => setDate(today)}>
+          {l[7]}
+        </button>
+        <Link className={button} to="/reminder-new" search={{ date }}>
+          {t.addReminder}
+        </Link>
+      </div>
+      <p className="font-bold">
+        {new Date(date + "T12:00").toLocaleDateString(lang, { dateStyle: "long" })}
+      </p>
+      <div aria-live="polite">
+        {current.length
+          ? current.map((x, i) => (
+              <p key={i} className="border-t py-2">
+                {x}
+              </p>
+            ))
+          : l[8]}
+      </div>
+    </details>
+  );
+  const statistics = (
+    <details className={box}>
+      <summary className="cursor-pointer font-bold text-primary">
+        {l[9]} · {monthName}
+      </summary>
+      {first > today ? (
+        <p>{l[8]}</p>
+      ) : (
+        <>
+          <p>
+            {l[10]} · <strong>{money(cost)}</strong> ({cost > old ? "+" : ""}
+            {money(cost - old)})
+          </p>
+          <p>
+            {l[11]} · {money(old)}
+          </p>
+          <p>
+            {l[12]} · {done} / {due}
+          </p>
+          {!!due && <progress className="w-full" aria-label={l[12]} value={done} max={due} />}
+          <p>
+            {l[13]} ·{" "}
+            {diff === null ? l[14] : (diff > 0 ? "+" : "") + Number(diff.toFixed(3)) + " kg"}
+          </p>
+          <p>
+            {t.hTabVisits} ·{" "}
+            {visits.filter((v) => mine(v) && v.date >= first && v.date <= end).length}
+          </p>
+        </>
+      )}
+    </details>
+  );
   return (
-    <>
-      <details className={box}>
-        <summary className="cursor-pointer font-bold text-primary">
-          {l[6]} · {pet.name}
-        </summary>
-        <div className="flex items-center justify-between">
-          <button className={button} aria-label={l[15]} onClick={() => setDate(prev)}>
-            ‹
-          </button>
-          <strong aria-live="polite">{monthName}</strong>
-          <button className={button} aria-label={l[16]} onClick={() => setDate(next)}>
-            ›
-          </button>
-        </div>
-        <div className="grid grid-cols-7 gap-1 text-center">
-          {days.slice(0, 7).map((d, i) => (
-            <span key={d}>
-              {new Date(2026, 0, 5 + i).toLocaleDateString(lang, { weekday: "short" })}
-            </span>
-          ))}
-          {days.map((day, i) => (
-            <button
-              key={day}
-              style={i === 0 ? { gridColumnStart: ((start.getDay() + 6) % 7) + 1 } : undefined}
-              className={
-                "min-h-12 rounded-lg font-bold " +
-                (date === day
-                  ? "bg-primary text-primary-foreground"
-                  : day === today
-                    ? "border-2 border-primary"
-                    : "bg-secondary")
-              }
-              aria-label={day + " · " + events[i]!.length}
-              aria-pressed={day === date}
-              onClick={() => setDate(day)}
-            >
-              {i + 1}
-              <span className="block text-xs">{events[i]!.length ? "●" : " "}</span>
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button className={button} onClick={() => setDate(today)}>
-            {l[7]}
-          </button>
-          <Link className={button} to="/reminder-new" search={{ date }}>
-            {t.addReminder}
-          </Link>
-        </div>
-        <p className="font-bold">
-          {new Date(date + "T12:00").toLocaleDateString(lang, { dateStyle: "long" })}
-        </p>
-        <div aria-live="polite">
-          {current.length
-            ? current.map((x, i) => (
-                <p key={i} className="border-t py-2">
-                  {x}
-                </p>
-              ))
-            : l[8]}
-        </div>
-      </details>
-      <details className={box}>
-        <summary className="cursor-pointer font-bold text-primary">
-          {l[9]} · {monthName}
-        </summary>
-        {first > today ? (
-          <p>{l[8]}</p>
-        ) : (
-          <>
-            <p>
-              {l[10]} · <strong>{money(cost)}</strong> ({cost > old ? "+" : ""}
-              {money(cost - old)})
-            </p>
-            <p>
-              {l[11]} · {money(old)}
-            </p>
-            <p>
-              {l[12]} · {done} / {due}
-            </p>
-            {!!due && <progress className="w-full" aria-label={l[12]} value={done} max={due} />}
-            <p>
-              {l[13]} ·{" "}
-              {diff === null ? l[14] : (diff > 0 ? "+" : "") + Number(diff.toFixed(3)) + " kg"}
-            </p>
-            <p>
-              {t.hTabVisits} ·{" "}
-              {visits.filter((v) => mine(v) && v.date >= first && v.date <= end).length}
-            </p>
-          </>
-        )}
-      </details>
-    </>
+    <Carousel
+      adaptiveHeight
+      prevLabel={navigation[0]}
+      nextLabel={navigation[1]}
+      items={[
+        <StockPanel key={today + JSON.stringify(pet.stock)} pet={pet} today={today} />,
+        calendar,
+        statistics,
+        <CareTransfer key="transfer" />,
+      ]}
+    />
   );
 }
