@@ -19,7 +19,11 @@ import { tagMedsDicts } from "@/lib/tagmeds-i18n";
 import { assemblePdf, deliverPdf, printReport, safeFileName } from "@/lib/print";
 import { isNative } from "@/lib/native/platform";
 
-const WEB_URL = (import.meta.env["VITE_PUBLIC_WEB_URL"] as string | undefined)?.replace(/\/+$/, "");
+const WEB_URL =
+  (import.meta.env["VITE_PUBLIC_WEB_URL"] as string | undefined)?.replace(/\/+$/, "") ||
+  (!isNative() && location.protocol === "https:" && location.hostname !== "localhost"
+    ? location.href.split("#")[0]?.split("?")[0]?.replace(/\/+$/, "")
+    : "");
 
 export const Route = createFileRoute("/tag")({
   component: TagPage,
@@ -146,11 +150,7 @@ function TagPage() {
         <p className="text-xs text-muted-foreground">{t.tagPrivacy}</p>
       </Card>
       <div className="grid grid-cols-2 gap-3">
-        <PrimaryButton
-          className="col-span-2"
-          disabled={!qr}
-          onClick={() => void printTags()}
-        >
+        <PrimaryButton className="col-span-2" disabled={!qr} onClick={() => void printTags()}>
           <Printer className="h-4 w-4" /> {t.tagPrint}
         </PrimaryButton>
         <GhostButton

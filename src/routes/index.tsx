@@ -1,3 +1,4 @@
+import {CareTransfer} from "@/components/CareTransfer"
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   BookOpen,
@@ -49,12 +50,12 @@ function Home() {
     ru: ["Чек-лист для нового питомца", "Что подготовить до, в первую неделю и месяц"],
     fr: ["Check-list du nouvel animal", "À préparer avant, la première semaine et le premier mois"],
   }[settings.lang];
-  const carouselLabels = {
+  const carouselLabels = ({
     lv: ["Iepriekšējais bloks", "Nākamais bloks"],
     en: ["Previous card", "Next card"],
     ru: ["Предыдущая карточка", "Следующая карточка"],
     fr: ["Carte précédente", "Carte suivante"],
-  }[settings.lang];
+  } as const)[settings.lang];
   const slides = [
     { to: "/checklist", icon: ClipboardCheck, title: checklistText[0], text: checklistText[1] },
     { to: "/care", icon: BookOpen, title: t.careGuides, text: t.careGuidesTool },
@@ -199,6 +200,7 @@ function Home() {
         )}
       </section>
 
+      <CareTransfer key={selectedPet?.id ?? pets[0]?.id} />
       {infoSlides.length > 0 && (
         <section>
           <Carousel prevLabel={carouselLabels[0]} nextLabel={carouselLabels[1]} items={infoSlides} />

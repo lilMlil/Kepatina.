@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { MessageSquare, PawPrint, Phone, Stethoscope } from "lucide-react";
 import { decodeTag } from "@/lib/lost-tag";
@@ -19,7 +20,13 @@ function FoundPage() {
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col gap-4 bg-background px-5 py-8">
       <div className="flex items-center gap-2">
-        <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" width={32} height={32} className="h-8 w-8 rounded-xl" />
+        <img
+          src={`${import.meta.env.BASE_URL}icon-192.png`}
+          alt=""
+          width={32}
+          height={32}
+          className="h-8 w-8 rounded-xl"
+        />
         <span className="font-display text-xl font-semibold text-primary">Ķepatiņa</span>
       </div>
       {!tag ? (
@@ -61,6 +68,12 @@ function FoundPage() {
               >
                 <MessageSquare className="h-5 w-5" /> {t.foundSms}
               </a>
+              <LocationSms
+                key={d}
+                phone={tag.p}
+                body={t.foundSmsBody + " " + tag.n}
+                lang={settings.lang}
+              />
             </div>
           )}
           {tag.v && (
@@ -78,5 +91,73 @@ function FoundPage() {
         </>
       )}
     </div>
+  );
+}
+
+function LocationSms({
+  phone,
+  body,
+  lang,
+}: {
+  phone: string;
+  body: string;
+  lang: "lv" | "en" | "ru" | "fr";
+}) {
+  const l = {
+    ru: [
+      "Определить моё местоположение",
+      "Открыть SMS с координатами",
+      "Геолокация недоступна. Укажите место в SMS вручную.",
+    ],
+    en: [
+      "Get my location",
+      "Open SMS with coordinates",
+      "Location unavailable. Enter the location manually in a message.",
+    ],
+    lv: [
+      "Noteikt manu atrašanās vietu",
+      "Atvērt SMS ar koordinātām",
+      "Vieta nav pieejama. Ierakstiet to īsziņā.",
+    ],
+    fr: [
+      "Me localiser",
+      "Ouvrir le SMS avec les coordonnées",
+      "Localisation indisponible. Indiquez le lieu par SMS.",
+    ],
+  }[lang];
+  const [point, setPoint] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  function locate() {
+    const fail = () => {
+      setBusy(false);
+      setError(true);
+    };
+    if (!navigator.geolocation) return fail();
+    setBusy(true);
+    setError(false);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setPoint(coords.latitude.toFixed(5) + "," + coords.longitude.toFixed(5));
+        setBusy(false);
+      },
+      fail,
+      { timeout: 12000, enableHighAccuracy: true },
+    );
+  }
+  return point ? (
+    <a
+      className="block rounded-xl border p-3 font-bold"
+      href={`sms:${phone.replace(/[^\d+]/g, "")}?body=${encodeURIComponent(body + " https://maps.google.com/?q=" + point)}`}
+    >
+      {l[1]} · {point}
+    </a>
+  ) : (
+    <>
+      <button className="w-full rounded-xl border p-3 font-bold" disabled={busy} onClick={locate}>
+        {busy ? "…" : l[0]}
+      </button>
+      {error && <p role="alert">{l[2]}</p>}
+    </>
   );
 }

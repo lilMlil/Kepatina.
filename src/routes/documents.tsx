@@ -1,3 +1,4 @@
+import {ScanDocument} from "@/components/ScanDocument"
 import { canUse, usePlus } from "@/lib/plus";
 import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -371,6 +372,7 @@ function DocumentSheet({
               event.target.value = "";
             }}
           />
+          <ScanDocument pick={pick} />
           {shownFile && (
             <div className="flex items-center gap-3 rounded-2xl bg-muted px-3 py-2">
               {(() => {

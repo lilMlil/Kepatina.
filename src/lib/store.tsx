@@ -1,3 +1,4 @@
+import {widgetSummary,updateWidget} from "./native/widget"
 import {
   createContext,
   useCallback,
@@ -1083,6 +1084,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [settings.lang],
   );
 
+  useEffect(()=>{
+    if(ready) updateWidget(widgetSummary(state.pets,state.reminders,state.meds??[],settings.lang))
+  },[ready,state.pets,state.reminders,state.meds,settings.lang])
+
   const value = useMemo<Ctx>(
     () => ({
       ...state,
@@ -1211,6 +1216,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       notif,
       enableNotifications,
       signOut: async () => {
+        updateWidget("")
         if (family && user) {
           setState(
             partitionPetState(stateRef.current, otherMembersPetIds(family, user.id)).privateState,

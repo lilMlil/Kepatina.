@@ -16,9 +16,9 @@ describe("pet & reminder rules", () => {
     expect(out.reminders.map((r) => r.id)).toEqual(["r2"]);
   });
   it("repeating reminder moves to next future date", () => {
-    const now = new Date("2026-10-31T10:00:00Z").getTime();
-    expect(nextDueDate("2026-10-01T10:00:00Z", 30, now).toISOString()).toBe(
-      "2026-11-30T10:00:00.000Z",
+    const now = new Date("2026-10-31T10:00:00").getTime();
+    expect(nextDueDate("2026-10-01T10:00:00", 30, now).toISOString()).toBe(
+      new Date("2026-11-30T10:00:00").toISOString(),
     );
   });
   it("due reminder notifies only once per due date", () => {

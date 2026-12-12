@@ -114,6 +114,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(FileOpenerPlugin.class);
+        registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
@@ -122,4 +123,20 @@ public class MainActivity extends BridgeActivity {
   console.log("FileOpener plugin added.");
 } else {
   console.warn("Android java folder not found; documents will open through the share sheet.");
+}
+
+for (const name of ["CareWidget.java", "WidgetPlugin.java"]) {
+  cpSync("scripts/widget/" + name, javaDir + "/" + name);
+}
+cpSync("scripts/widget/res", "android/app/src/main/res", { recursive: true });
+const manifest = readFileSync(file, "utf8");
+if (!manifest.includes('android:name=".CareWidget"')) {
+  writeFileSync(file, manifest.replace("</application>", `
+        <receiver android:name=".CareWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/care_info" />
+        </receiver>
+    </application>`));
 }

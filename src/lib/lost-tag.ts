@@ -38,7 +38,15 @@ export function decodeTag(s: string | undefined | null): TagData | null {
   if (!s) return null;
   try {
     const d = JSON.parse(b64urlDecode(s)) as TagData;
-    return d && typeof d.n === "string" && d.n ? d : null;
+    if (
+      !d ||
+      typeof d.n !== "string" ||
+      !d.n.trim() ||
+      Object.values(d).some((v) => typeof v !== "string")
+    )
+      return null;
+    if (d.l !== undefined && !["lv", "en", "ru", "fr"].includes(d.l)) return null;
+    return d;
   } catch {
     return null;
   }
