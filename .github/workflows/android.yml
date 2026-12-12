@@ -36,7 +36,6 @@ jobs:
           exit 1
 
       - name: Create .env from repository secrets
-        env:
         run: |
           {
             echo "VITE_SUPABASE_URL=${{ secrets.SUPABASE_URL }}"
