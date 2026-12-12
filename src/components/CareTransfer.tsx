@@ -1,3 +1,4 @@
+import {localCopy} from "@/lib/translation";
 import { courseEnd, isFinished } from "@/lib/meds";
 import { useState } from "react";
 import { Share } from "@capacitor/share";
@@ -56,7 +57,7 @@ const labels = {
 export function CareTransfer() {
   const { selectedPet, pets, meds, settings, owner, t } = useApp();
   const pet = selectedPet ?? pets[0];
-  const l = labels[settings.lang];
+  const l = localCopy(labels[settings.lang],settings.lang);
   const [fields, setFields] = useState(["", "", ""]);
   const [contacts, setContacts] = useState(false);
   const [drugs, setDrugs] = useState(false);

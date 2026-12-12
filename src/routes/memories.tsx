@@ -1,3 +1,4 @@
+import {localeOf} from "@/lib/locales";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -716,7 +717,7 @@ function MemoriesPage() {
   const monthLabel = (key: string) => {
     const date = new Date(`${key}-01T00:00:00`);
     if (Number.isNaN(date.getTime())) return key;
-    const text = date.toLocaleDateString(settings.lang, { month: "long", year: "numeric" });
+    const text = date.toLocaleDateString(localeOf(settings), { month: "long", year: "numeric" });
     return text.charAt(0).toUpperCase() + text.slice(1);
   };
 
@@ -1044,7 +1045,7 @@ function MemoriesPage() {
                             <div className="min-w-0 flex-1">
                               <p className="font-bold">{entry.title || t.memoryUntitled}</p>
                               <p className="text-xs text-muted-foreground">
-                                {formatDate(entry.date, settings.lang)}
+                                {formatDate(entry.date, localeOf(settings))}
                               </p>
                             </div>
                             <BarIcon

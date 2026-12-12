@@ -1,9 +1,10 @@
+import {localCopy} from "./translation";
 import type { Lang } from "./i18n";
 import { expenseTotal, type Expense } from "./expenses";
 import { localDate } from "./meds";
 
 export const copyFor = (lang: Lang) => (ru: string, lv: string, en: string, fr: string) =>
-  ({ ru, lv, en, fr })[lang];
+  localCopy(({ ru, lv, en, fr })[lang],lang);
 
 export function summary(rows: Expense[], month: string, now = new Date()) {
   const start = new Date(month + "-01T12:00");

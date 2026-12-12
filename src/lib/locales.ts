@@ -93,8 +93,23 @@ export const cards = {
 export function cardLabels(code: Locale) {
   return cards[code as keyof typeof cards] ?? cards.en;
 }
-const codes = ["lt", "et", "de", "nl", "pl", "sv", "fi"] as const;
+export const codes = ["lt", "et", "de", "nl", "pl", "sv", "fi"] as const;
 const rows = {
+  statusSafe: "Saugu|Ohutu|Sicher|Veilig|Bezpieczne|Säkert|Turvallinen",
+  statusCaution:
+    "Atsargiai|Ettevaatust|Vorsicht|Let op|Zachowaj ostrożność|Var försiktig|Ole varovainen",
+  statusDanger: "Pavojinga|Ohtlik|Gefährlich|Gevaarlijk|Niebezpieczne|Farligt|Vaarallinen",
+  ateIt:
+    "Jei augintinis tai suėdė, nedelsdami paskambinkite veterinarijos gydytojui.|Kui su lemmik sõi seda, helista kohe loomaarstile.|Wenn dein Tier das gefressen hat, ruf sofort eine Tierarztpraxis an.|Heeft je huisdier dit gegeten? Bel dan onmiddellijk een dierenarts.|Jeśli zwierzę to zjadło, natychmiast zadzwoń do lekarza weterynarii.|Ring genast en veterinär om ditt djur har ätit detta.|Jos lemmikkisi söi tätä, soita heti eläinlääkärille.",
+  disclaimer:
+    "Ķepatiņa nenustato diagnozių ir nepakeičia veterinarijos gydytojo.|Ķepatiņa ei pane diagnoose ega asenda loomaarsti.|Ķepatiņa stellt keine Diagnosen und ersetzt keinen Tierarzt.|Ķepatiņa stelt geen diagnoses en vervangt geen dierenarts.|Ķepatiņa nie stawia diagnoz i nie zastępuje lekarza weterynarii.|Ķepatiņa ställer inga diagnoser och ersätter inte en veterinär.|Ķepatiņa ei tee diagnooseja eikä korvaa eläinlääkäriä.",
+  offline:
+    "Nėra interneto ryšio. Pakeitimai bus sinchronizuoti vėliau.|Internetiühendus puudub. Muudatused sünkroonitakse hiljem.|Offline. Änderungen werden später synchronisiert.|Geen internet. Wijzigingen worden later gesynchroniseerd.|Brak internetu. Zmiany zostaną zsynchronizowane później.|Ingen internetanslutning. Ändringar synkroniseras senare.|Ei verkkoyhteyttä. Muutokset synkronoidaan myöhemmin.",
+
+  notifDenied:
+    "Pranešimai užblokuoti. Įjunkite juos įrenginio nustatymuose.|Teavitused on blokeeritud. Luba need seadme seadetes.|Benachrichtigungen sind blockiert. Aktiviere sie in den Geräteeinstellungen.|Meldingen zijn geblokkeerd. Schakel ze in via de apparaatinstellingen.|Powiadomienia są zablokowane. Włącz je w ustawieniach urządzenia.|Aviseringar är blockerade. Aktivera dem i enhetens inställningar.|Ilmoitukset on estetty. Salli ne laitteen asetuksissa.",
+  notifUnsupported:
+    "Šis įrenginys nepalaiko pranešimų.|See seade ei toeta teavitusi.|Dieses Gerät unterstützt keine Benachrichtigungen.|Dit apparaat ondersteunt geen meldingen.|To urządzenie nie obsługuje powiadomień.|Enheten stöder inte aviseringar.|Tämä laite ei tue ilmoituksia.",
   tabHome: "Pradžia|Avaleht|Startseite|Home|Start|Hem|Etusivu",
   tabFood: "Apžvalga|Ülevaade|Übersicht|Overzicht|Przegląd|Översikt|Yleiskatsaus",
   tabSymptoms: "Simptomai|Sümptomid|Symptome|Symptomen|Objawy|Symtom|Oireet",
@@ -103,7 +118,7 @@ const rows = {
   tabProfile: "Profilis|Profiil|Profil|Profiel|Profil|Profil|Profiili",
   greeting: "Sveiki!|Tere!|Hallo!|Hallo!|Cześć!|Hej!|Hei!",
   heroTitle:
-    "Sveiki augintiniai, laimingi šeimininkai.|Terved lemmikud, õnnelikud omanikud.|Gesunde Tiere, glückliche Menschen.|Gezonde dieren, blije baasjes.|Zdrowe zwierzęta, szczęśliwi opiekunowie.|Friska djur, glada ägare.|Terveet lemmikit, iloiset omistajat.",
+    "Sveiki augintiniai, laimingi šeimininkai.|Terved lemmikud, õnnelikud omanikud.|Gesunde Tiere, glückliche Menschen.|Gezonde huisdieren, blije baasjes.|Zdrowe zwierzęta, szczęśliwi opiekunowie.|Friska djur, glada ägare.|Terveet lemmikit, iloiset omistajat.",
   heroBody:
     "Tikrinkite maistą ir planuokite skiepus.|Kontrolli toitu ja planeeri vaktsineerimisi.|Prüfe Lebensmittel und plane Impfungen.|Controleer voeding en plan vaccinaties.|Sprawdzaj żywność i planuj szczepienia.|Kontrollera mat och planera vaccinationer.|Tarkista ruoat ja suunnittele rokotukset.",
   settings: "Nustatymai|Seaded|Einstellungen|Instellingen|Ustawienia|Inställningar|Asetukset",

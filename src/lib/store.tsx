@@ -1,4 +1,5 @@
-import { type Locale, localeOf, baseLanguage, translated } from "./locales";
+import {dictionary,useLanguage,localCopy} from "./translation";
+import { type Locale, localeOf, baseLanguage } from "./locales";
 import { record } from "./journal";
 import { widgetSummary, updateWidget } from "./native/widget";
 import {
@@ -698,7 +699,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const currentFamily = familyRef.current;
       if (currentFamily) {
         lastPushed.current = "";
-        toast.info(dicts[settings.lang].famGone);
+        toast.info(localCopy(dicts[settings.lang],settings.lang).famGone);
         setState(
           (current) =>
             partitionPetState(current, otherMembersPetIds(currentFamily, user.id)).privateState,
@@ -799,7 +800,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const personalState = partitionPetState(stateRef.current, keepPetIds).privateState;
     setState(personalState);
     setFamily(null);
-    toast.success(dicts[settings.lang].famLeft);
+    toast.success(localCopy(dicts[settings.lang],settings.lang).famLeft);
     // Keep privately owned pets and data, but do not copy other members' shared bundles.
   }, [user, family, settings.lang]);
 
@@ -817,8 +818,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         toast.error(error.message || dicts[settings.lang].famError);
       } else if (!data || data.length === 0) {
         console.error("[family] remove member returned no deleted row", { userId });
-        toast.error(dicts[settings.lang].famError);
-      } else toast.success(dicts[settings.lang].famMemberRemoved);
+        toast.error(localCopy(dicts[settings.lang],settings.lang).famError);
+      } else toast.success(localCopy(dicts[settings.lang],settings.lang).famMemberRemoved);
       await refreshFamily();
     },
     [family, refreshFamily, settings.lang],
@@ -884,9 +885,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const languageVersion=useLanguage(localeOf(settings))
   const t = useMemo(
-    () => ({ ...dicts[settings.lang], ...translated(localeOf(settings)) }),
-    [settings],
+    () => dictionary(dicts[settings.lang],localeOf(settings)),
+    [settings,languageVersion],
   );
 
   // Native: schedule every upcoming reminder / medication dose on the phone itself,
@@ -984,7 +986,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         await deleteLocalFiles(files);
       } catch {
-        toast.error(dicts[settings.lang].memoryDeleteError);
+        toast.error(localCopy(dicts[settings.lang],settings.lang).memoryDeleteError);
         return;
       }
       setState((s) => {
@@ -1019,7 +1021,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         await deleteLocalFiles(memory.files);
       } catch {
-        toast.error(dicts[settings.lang].memoryDeleteError);
+        toast.error(localCopy(dicts[settings.lang],settings.lang).memoryDeleteError);
         return false;
       }
       setState((s) => ({ ...s, memories: s.memories.filter((entry) => entry.id !== id) }));
@@ -1035,7 +1037,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         await deleteLocalFiles([document.file]);
       } catch {
-        toast.error(dicts[settings.lang].documentsDeleteError);
+        toast.error(localCopy(dicts[settings.lang],settings.lang).documentsDeleteError);
         return false;
       }
       setState((s) => ({
@@ -1049,8 +1051,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (ready)
-      updateWidget(widgetSummary(state.pets, state.reminders, state.meds ?? [], settings.lang));
-  }, [ready, state.pets, state.reminders, state.meds, settings.lang]);
+      updateWidget(widgetSummary(state.pets, state.reminders, state.meds ?? [], localeOf(settings)));
+  }, [ready, state.pets, state.reminders, state.meds, settings]);
 
   const value = useMemo<Ctx>(
     () => ({

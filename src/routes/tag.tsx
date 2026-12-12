@@ -1,3 +1,4 @@
+import {localCopy} from "@/lib/translation";
 import { PrivateTag } from "@/components/Finder";
 import { copyFor } from "@/lib/smart";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -63,7 +64,7 @@ function TagEditor({ privateMode }: { privateMode: boolean }) {
   const url = useMemo(() => {
     if (!pet) return "";
     if (hidden) return id ? WEB_URL + "/#/found?d=private-" + id : "";
-    const f = tagMedsDicts[settings.lang];
+    const f = localCopy(tagMedsDicts[settings.lang],settings.lang);
     if (WEB_URL) {
       const d = encodeTag({
         n: pet.name,

@@ -1,3 +1,4 @@
+import {localCopy} from "@/lib/translation";
 import { useState } from "react";
 import { Share, X } from "lucide-react";
 import { useApp } from "@/lib/store";
@@ -44,7 +45,7 @@ export function InstallHint() {
   const [hidden, setHidden] = useState(wasDismissed);
 
   if (hidden || isNative() || isStandalone() || !isIOS()) return null;
-  const c = copy[settings.lang];
+  const c = localCopy(copy[settings.lang],settings.lang);
 
   return (
     <div

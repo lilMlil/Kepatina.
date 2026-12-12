@@ -1,3 +1,4 @@
+import {localCopy} from "@/lib/translation";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Camera, ChevronLeft, User } from "lucide-react";
@@ -31,7 +32,7 @@ export function PageHeading({
       {back && (
         <Link
           to={back}
-          aria-label={backLabel[settings.lang]}
+          aria-label={localCopy(backLabel[settings.lang],settings.lang)}
           className="mb-2 inline-flex min-h-11 min-w-11 items-center gap-1 text-sm font-bold text-primary"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />

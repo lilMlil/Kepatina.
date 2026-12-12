@@ -1,4 +1,6 @@
-import { languages, type Locale, localeOf } from "@/lib/locales";
+import { localeOf } from "@/lib/locales";
+import { LanguageCarousel } from "@/components/LanguageCarousel";
+import { settingsCopy } from "@/lib/settings-copy";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef } from "react";
 import { toast } from "sonner";
@@ -48,7 +50,7 @@ function SettingsPage() {
     exportBackup,
     restoreBackup,
   } = useApp();
-  const c = accountCopy[settings.lang];
+  const c = { ...accountCopy[settings.lang], ...settingsCopy(localeOf(settings)) };
   const { ask, dialog } = useConfirm();
   const fileRef = useRef<HTMLInputElement>(null);
   const pendingRaw = useRef("");
@@ -134,13 +136,7 @@ function SettingsPage() {
       </Card>
       <Card className="space-y-3">
         <h2 className="font-semibold">{t.language}</h2>
-        <div className="grid grid-cols-2 gap-3">
-          {(Object.keys(languages) as Locale[]).map((code) => (
-            <Option key={code} active={localeOf(settings) === code} onClick={() => setLang(code)}>
-              {languages[code]}
-            </Option>
-          ))}
-        </div>
+        <LanguageCarousel value={localeOf(settings)} onChange={setLang} label={t.language} />
       </Card>
       <Card className="space-y-3">
         <h2 className="font-semibold">{c.backupTitle}</h2>
@@ -168,7 +164,8 @@ function SettingsPage() {
         to="/privacy"
         className="flex items-center gap-2 rounded-3xl border bg-card p-4 font-bold shadow-soft"
       >
-        <ShieldCheck className="h-5 w-5 text-primary" /> {privacyDocs[settings.lang].linkLabel}
+        <ShieldCheck className="h-5 w-5 text-primary" />{" "}
+        {c.privacy ?? privacyDocs[settings.lang].linkLabel}
       </Link>
       {dialog}
     </>

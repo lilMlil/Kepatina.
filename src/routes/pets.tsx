@@ -1,3 +1,4 @@
+import {localCopy} from "@/lib/translation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import {
@@ -58,7 +59,7 @@ function PetsPage() {
     setPetShared,
     settings,
   } = useApp();
-  const c = accountCopy[settings.lang];
+  const c = localCopy(accountCopy[settings.lang],settings.lang);
   const canManagePet = (petId: string) => {
     const sharedBy = family?.sharedPetOwners[petId];
     return !sharedBy || sharedBy === user?.id || family?.ownerId === user?.id;

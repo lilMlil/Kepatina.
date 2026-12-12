@@ -1,3 +1,5 @@
+import {localeOf} from "@/lib/locales";
+import {localCopy} from "@/lib/translation";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock } from "lucide-react";
@@ -58,12 +60,12 @@ function parseISO(v: string | undefined | null): { y: number; m: number; d: numb
   return { y: +r[1], m: +r[2] - 1, d: r[3] ? +r[3] : 1 };
 }
 
-function monthNames(lang: Lang, style: "long" | "short" = "long") {
+function monthNames(lang: string, style: "long" | "short" = "long") {
   const f = new Intl.DateTimeFormat(lang, { month: style });
   return Array.from({ length: 12 }, (_, i) => cap(f.format(new Date(2021, i, 15))));
 }
 
-function weekdayNames(lang: Lang) {
+function weekdayNames(lang: string) {
   // Monday-first
   const f = new Intl.DateTimeFormat(lang, { weekday: "short" });
   return Array.from({ length: 7 }, (_, i) => cap(f.format(new Date(2021, 0, 4 + i))));
@@ -121,7 +123,7 @@ function Sheet({
   extra?: React.ReactNode;
 }) {
   const { settings } = useApp();
-  const c = copy[settings.lang];
+  const c = localCopy(copy[settings.lang],settings.lang);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -136,7 +138,7 @@ function Sheet({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        lang={settings.lang}
+        lang={localeOf(settings)}
         className="max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-3xl bg-card p-4 text-foreground shadow-soft"
         onClick={(e) => e.stopPropagation()}
       >
@@ -189,7 +191,7 @@ function MonthGrid({
   onMonth: (m: number) => void;
 }) {
   const { settings } = useApp();
-  const names = useMemo(() => monthNames(settings.lang, "short"), [settings.lang]);
+  const names = useMemo(() => monthNames(localeOf(settings), "short"), [settings]);
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
@@ -230,14 +232,14 @@ export function MonthField({
   className?: string;
 }) {
   const { settings } = useApp();
-  const c = copy[settings.lang];
+  const c = localCopy(copy[settings.lang],settings.lang);
   const cur = parseISO(value);
   const now = new Date();
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(cur?.y ?? now.getFullYear());
   const text = cur
     ? cap(
-        new Intl.DateTimeFormat(settings.lang, { month: "long", year: "numeric" }).format(
+        new Intl.DateTimeFormat(localeOf(settings), { month: "long", year: "numeric" }).format(
           new Date(cur.y, cur.m, 1),
         ),
       )
@@ -292,7 +294,7 @@ export function DateField({
 }) {
   const { settings } = useApp();
   const lang = settings.lang;
-  const c = copy[lang];
+  const c = localCopy(copy[lang],lang);
   const cur = parseISO(value);
   const now = new Date();
   const [open, setOpen] = useState(false);
@@ -300,11 +302,11 @@ export function DateField({
   const [pickMonth, setPickMonth] = useState(false);
   const [draft, setDraft] = useState(value);
 
-  const months = useMemo(() => monthNames(lang), [lang]);
-  const weekdays = useMemo(() => weekdayNames(lang), [lang]);
+  const months = useMemo(() => monthNames(localeOf(settings)), [settings]);
+  const weekdays = useMemo(() => weekdayNames(localeOf(settings)), [settings]);
 
   const text = cur
-    ? new Intl.DateTimeFormat(lang, { day: "2-digit", month: "2-digit", year: "numeric" }).format(
+    ? new Intl.DateTimeFormat(localeOf(settings), { day: "2-digit", month: "2-digit", year: "numeric" }).format(
         new Date(cur.y, cur.m, cur.d),
       )
     : "";
@@ -442,7 +444,7 @@ export function TimeField({
   ariaLabel?: string;
 }) {
   const { settings } = useApp();
-  const c = copy[settings.lang];
+  const c = localCopy(copy[settings.lang],settings.lang);
   const m = /^(\d{1,2}):(\d{2})/.exec(value ?? "");
   const hour = Number(m?.[1] ?? 8);
   const minute = Number(m?.[2] ?? 0);

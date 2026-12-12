@@ -1,3 +1,6 @@
+import {localCopy} from "@/lib/translation";
+import {TranslationStatus} from "./TranslationStatus";
+import {localeOf} from "@/lib/locales";
 import type { ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Bell, Home, Search, Settings, Stethoscope, User } from "lucide-react";
@@ -39,6 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <InstallHint />
+      <TranslationStatus code={localeOf(settings)} />
       {!online && (
         <div
           role="status"
@@ -52,7 +56,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           to="/profile"
           className="mx-5 mb-2 rounded-2xl bg-primary px-4 py-2 text-center text-sm font-bold text-primary-foreground"
         >
-          {accountCopy[settings.lang].banner}
+          {localCopy(accountCopy[settings.lang],settings.lang).banner}
         </Link>
       )}
       <main className="flex-1 space-y-5 px-5 pb-44 pt-2">{children}</main>

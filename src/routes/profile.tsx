@@ -1,3 +1,4 @@
+import {localCopy} from "@/lib/translation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
@@ -37,7 +38,7 @@ export const Route = createFileRoute("/profile")({
 function ProfilePage() {
   const { t, owner, setOwner, user, signOut, pets, settings, family, deleteAccount, recovery } =
     useApp();
-  const c = accountCopy[settings.lang];
+  const c = localCopy(accountCopy[settings.lang],settings.lang);
   const { ask, dialog } = useConfirm();
   const ownsSharedFamily = !!family && family.ownerId === user?.id && family.members.length > 1;
   return (
@@ -144,7 +145,7 @@ function PasswordField({
   autoComplete: string;
 }) {
   const { settings } = useApp();
-  const c = accountCopy[settings.lang];
+  const c = localCopy(accountCopy[settings.lang],settings.lang);
   const id = useId();
   const [show, setShow] = useState(false);
   return (
@@ -180,7 +181,7 @@ function PasswordField({
 /** Shown after the password-reset link from the e-mail was opened. */
 function NewPasswordCard() {
   const { settings, clearRecovery } = useApp();
-  const c = accountCopy[settings.lang];
+  const c = localCopy(accountCopy[settings.lang],settings.lang);
   const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
   const save = async (e: React.FormEvent) => {
@@ -214,7 +215,7 @@ function NewPasswordCard() {
 
 function AuthForm() {
   const { t, settings } = useApp();
-  const c = accountCopy[settings.lang];
+  const c = localCopy(accountCopy[settings.lang],settings.lang);
   const [mode, setMode] = useState<"in" | "up">("up");
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
@@ -295,9 +296,9 @@ function AuthForm() {
       )}
       <p className="text-xs text-muted-foreground">{t.localOnly}</p>
       <p className="text-xs text-muted-foreground">
-        {privacyDocs[settings.lang].agree}{" "}
+        {localCopy(privacyDocs[settings.lang],settings.lang).agree}{" "}
         <Link to="/privacy" className="font-bold text-primary underline">
-          {privacyDocs[settings.lang].linkLabel}
+          {localCopy(privacyDocs[settings.lang],settings.lang).linkLabel}
         </Link>
       </p>
     </form>

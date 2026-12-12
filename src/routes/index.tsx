@@ -1,3 +1,4 @@
+import { localCopy } from "@/lib/translation";
 import { cardLabels, localeOf } from "@/lib/locales";
 import { UserRound } from "lucide-react";
 import { Journal } from "@/components/Journal";
@@ -47,20 +48,29 @@ function Home() {
   } = useApp();
   const season = seasonFor();
   const seasonalTip = tipsFor(season, selectedPet?.species)[0];
-  const checklistText = {
-    lv: ["Jaunā mīluļa kontrolsaraksts", "Ko sagatavot pirms mājās, pirmajā nedēļā un mēnesī"],
-    en: ["New pet checklist", "What to prepare before, in week one and month one"],
-    ru: ["Чек-лист для нового питомца", "Что подготовить до, в первую неделю и месяц"],
-    fr: ["Check-list du nouvel animal", "À préparer avant, la première semaine et le premier mois"],
-  }[settings.lang];
-  const carouselLabels = (
+  const checklistText = localCopy(
     {
-      lv: ["Iepriekšējais bloks", "Nākamais bloks"],
-      en: ["Previous card", "Next card"],
-      ru: ["Предыдущая карточка", "Следующая карточка"],
-      fr: ["Carte précédente", "Carte suivante"],
-    } as const
-  )[settings.lang];
+      lv: ["Jaunā mīluļa kontrolsaraksts", "Ko sagatavot pirms mīluļa ierašanās, pirmajā nedēļā un pirmajā mēnesī"],
+      en: ["New pet checklist", "What to prepare before your pet arrives, during the first week and in the first month"],
+      ru: ["Чек-лист для нового питомца", "Что подготовить до появления питомца, в первую неделю и первый месяц"],
+      fr: [
+        "Check-list du nouvel animal",
+        "Que préparer avant son arrivée, pendant la première semaine et le premier mois",
+      ],
+    }[settings.lang],
+    settings.lang,
+  );
+  const carouselLabels = localCopy(
+    (
+      {
+        lv: ["Iepriekšējais bloks", "Nākamais bloks"],
+        en: ["Previous card", "Next card"],
+        ru: ["Предыдущая карточка", "Следующая карточка"],
+        fr: ["Carte précédente", "Carte suivante"],
+      } as const
+    )[settings.lang],
+    settings.lang,
+  );
   const labels = cardLabels(localeOf(settings));
   const slides = [
     { to: "/sitter", icon: UserRound, title: labels[0], text: labels[3] },
@@ -238,7 +248,7 @@ function Home() {
           </span>
           {seasonalTip && (
             <span className="mt-2 block text-sm text-muted-foreground">
-              {seasonalTip.copy[settings.lang][1]}
+              {localCopy(seasonalTip.copy[settings.lang], settings.lang)[1]}
             </span>
           )}
         </Link>

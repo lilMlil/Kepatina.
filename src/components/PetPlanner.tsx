@@ -1,3 +1,4 @@
+import {localCopy} from "@/lib/translation";
 import { Barcode } from "@/components/SmartTools";
 import { Carousel } from "./Carousel";
 import { CareTransfer } from "./CareTransfer";
@@ -112,7 +113,7 @@ export function PetPlanner({ navigation }: { navigation: Navigation }) {
 }
 function StockPanel({ pet, today }: { pet: Pet; today: string }) {
   const { settings, t, updatePet } = useApp();
-  const l = labels[settings.lang];
+  const l = localCopy(labels[settings.lang],settings.lang);
   const s = pet.stock;
   const info = s && estimate(s, today);
   const [name, setName] = useState(s?.name ?? "");
@@ -205,7 +206,7 @@ function PlannerCards({
 }) {
   const { t, settings, reminders, visits, vaccines, weights, meds = [], expenses = [] } = useApp();
   const lang = settings.lang,
-    l = labels[lang];
+    l = localCopy(labels[lang],lang);
   const [date, setDate] = useState(today);
   const first = date.slice(0, 7) + "-01";
   const start = new Date(first + "T12:00");

@@ -116,6 +116,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(FileOpenerPlugin.class);
         registerPlugin(WidgetPlugin.class);
         registerPlugin(VoicePlugin.class);
+        registerPlugin(TranslationPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
@@ -140,4 +141,11 @@ if (!manifest.includes('android:name=".CareWidget"')) {
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/care_info" />
         </receiver>
     </application>`));
+}
+
+cpSync("scripts/TranslationPlugin.java", javaDir + "/TranslationPlugin.java");
+const gradleFile = "android/app/build.gradle";
+const gradleText = readFileSync(gradleFile, "utf8");
+if (!gradleText.includes("com.google.mlkit:translate:")) {
+  writeFileSync(gradleFile, gradleText + "\ndependencies { implementation 'com.google.mlkit:translate:17.0.3' }\n");
 }

@@ -1,3 +1,4 @@
+import {localCopy} from "@/lib/translation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -42,7 +43,7 @@ function CarePage() {
       </div>
       <section className="divide-y border-y">
         {careGuides.map((guide) => {
-          const copy = guide.copy[settings.lang];
+          const copy = localCopy(guide.copy[settings.lang],settings.lang);
           const Icon = icons[guide.id];
           const expanded = open === guide.id;
           return (

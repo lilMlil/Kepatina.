@@ -1,3 +1,4 @@
+import {localCopy} from "@/lib/translation";
 import { useState, useRef } from "react";
 import { useApp } from "@/lib/store";
 const labels = {
@@ -48,7 +49,7 @@ export function IngredientReader({
   find: (text: string) => { name: string; status: string; notes: string }[];
 }) {
   const { settings, t } = useApp();
-  const l = labels[settings.lang];
+  const l = localCopy(labels[settings.lang],settings.lang);
   const [lang, setLang] = useState({ en: "eng", lv: "lav", ru: "rus", fr: "fra" }[settings.lang]);
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);

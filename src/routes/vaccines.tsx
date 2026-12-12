@@ -1,3 +1,5 @@
+import {localeOf} from "@/lib/locales";
+import {localCopy} from "@/lib/translation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Bell, CheckCircle2, Syringe } from "lucide-react";
@@ -121,7 +123,7 @@ function VaccinesPage() {
                     {it.core ? t.vsCore : t.vsOptional}
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground">{it.what[settings.lang]}</p>
+                <p className="text-xs text-muted-foreground">{localCopy(it.what[settings.lang],settings.lang)}</p>
                 <p className="text-xs font-semibold">
                   {it.doses.map(ageLabel).join(" · ")} · {t.vsEvery}{" "}
                   {it.repeatMonths >= 12
@@ -163,7 +165,7 @@ function VaccinesPage() {
                           </span>
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {formatDate(r.doneOn ?? r.due, settings.lang)}
+                          {formatDate(r.doneOn ?? r.due, localeOf(settings))}
                         </p>
                       </div>
                       <span

@@ -1,3 +1,4 @@
+import {localCopy} from "@/lib/translation";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
@@ -903,7 +904,7 @@ function VetFinder({
   risk: Risk;
   petVetPhone?: string | undefined;
 }) {
-  const c = vetCopy[lang];
+  const c = localCopy(vetCopy[lang],lang);
   const {owner,setOwner,user}=useApp();
   const [legacyVet, setVet] = useState<MyVet | null>(null);
   const vet=owner.vet ?? (user ? null : legacyVet);
@@ -1189,11 +1190,11 @@ function SymptomsPage() {
           <div className={`space-y-2 rounded-3xl p-5 ${style[s.risk]}`}>
             <div className="flex items-center gap-2">
               <Icon className="h-6 w-6" aria-hidden="true" />
-              <h2 className="text-xl font-semibold">{riskCopy[lang][s.risk][0]}</h2>
+              <h2 className="text-xl font-semibold">{localCopy(riskCopy[lang],lang)[s.risk][0]}</h2>
             </div>
-            <p className="text-sm font-semibold text-foreground">{riskCopy[lang][s.risk][1]}</p>
+            <p className="text-sm font-semibold text-foreground">{localCopy(riskCopy[lang],lang)[s.risk][1]}</p>
             <p className="text-xs font-bold opacity-80">
-              {s[lang][0]} · {speciesLabel(t, species).toLowerCase()}
+              {localCopy(s[lang],lang)[0]} · {speciesLabel(t, species).toLowerCase()}
             </p>
           </div>
         )}
@@ -1231,11 +1232,11 @@ function SymptomsPage() {
                 <Circle className="mt-0.5 h-5 w-5 text-muted-foreground" aria-hidden="true" />
               )}
               <span className="flex-1">
-                <span className="block font-bold">{x[lang][0]}</span>
-                <span className="block text-xs text-muted-foreground">{x[lang][1]}</span>
+                <span className="block font-bold">{localCopy(x[lang],lang)[0]}</span>
+                <span className="block text-xs text-muted-foreground">{localCopy(x[lang],lang)[1]}</span>
               </span>
               {/* The colour dot means nothing to a screen reader, so say the risk in words. */}
-              <span className="sr-only">{riskTag[lang][x.risk]}</span>
+              <span className="sr-only">{localCopy(riskTag[lang],lang)[x.risk]}</span>
               <span aria-hidden="true" className={`mt-1.5 h-2.5 w-2.5 rounded-full ${dot}`} />
             </button>
           );

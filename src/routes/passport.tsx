@@ -1,3 +1,4 @@
+import {localeOf} from "@/lib/locales";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/passport")({
 /** Everything the screen, the print layout and the share text show, computed once. */
 function usePassport(pet: Pet) {
   const { t, owner, weights, vaccines, visits, meds = [], settings } = useApp();
-  const locale = settings.lang;
+  const locale = localeOf(settings);
   const lastW = latestWeight(weights, pet.id);
   const weightNow = lastW
     ? formatWeight(lastW.kg, pet.species)

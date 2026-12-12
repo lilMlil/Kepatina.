@@ -1,3 +1,5 @@
+import {localeOf} from "@/lib/locales";
+import {localCopy} from "@/lib/translation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode, type TouchList } from "react";
 import { createPortal } from "react-dom";
@@ -858,7 +860,7 @@ function FamilyChatPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewerId, viewerIndex, loading]);
 
-  const labels = CHAT_LABELS[settings.lang];
+  const labels = localCopy(CHAT_LABELS[settings.lang],settings.lang);
 
   function fileStamp(message: FamilyMessage) {
     const d = new Date(message.created_at);
@@ -1064,7 +1066,7 @@ function FamilyChatPage() {
       nicknames[member.userId] || member.email || member.userId.slice(0, 8),
     ]),
   );
-  const dateLocale = { lv: "lv-LV", en: "en", ru: "ru-RU", fr: "fr-FR" }[settings.lang];
+  const dateLocale = settings.locale ?? { lv: "lv-LV", en: "en", ru: "ru-RU", fr: "fr-FR" }[settings.lang];
   const voiceActionLabel = recording ? t.famChatStop : t.famChatVoice;
   const menuMessage = menuId ? messages.find((message) => message.id === menuId) : undefined;
   const confirmMessage = confirmId

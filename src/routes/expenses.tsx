@@ -1,3 +1,4 @@
+import {localeOf} from "@/lib/locales";
 import { Spending } from "@/components/SmartTools";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -45,7 +46,7 @@ function Expenses() {
     .filter((e) => e.date.startsWith(month) && (!filter || e.petId === filter))
     .sort((a, b) => b.date.localeCompare(a.date));
   const money = (cents: number) =>
-    new Intl.NumberFormat(settings.lang, { style: "currency", currency: "EUR" }).format(
+    new Intl.NumberFormat(localeOf(settings), { style: "currency", currency: "EUR" }).format(
       cents / 100,
     );
   return (

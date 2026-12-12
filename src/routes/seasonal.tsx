@@ -1,3 +1,4 @@
+import {localCopy} from "@/lib/translation";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Leaf, ExternalLink } from "lucide-react";
@@ -33,9 +34,9 @@ function Seasonal() {
         <Card key={tip.copy.lv[0]} className="space-y-3">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Leaf className="h-5 w-5 shrink-0 text-primary" />
-            {tip.copy[settings.lang][0]}
+            {localCopy(tip.copy[settings.lang],settings.lang)[0]}
           </h2>
-          <p className="text-sm leading-relaxed">{tip.copy[settings.lang][1]}</p>
+          <p className="text-sm leading-relaxed">{localCopy(tip.copy[settings.lang],settings.lang)[1]}</p>
           <a
             className="inline-flex items-center gap-1 text-xs font-bold text-primary"
             href={tip.source}

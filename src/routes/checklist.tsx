@@ -1,3 +1,4 @@
+import {localCopy} from "@/lib/translation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { CheckCircle2, Circle, Info } from "lucide-react";
@@ -569,7 +570,7 @@ const ui: Record<
 
 function ChecklistPage() {
   const { settings, selectedPet, checks, toggleCheck } = useApp();
-  const u = ui[settings.lang];
+  const u = localCopy(ui[settings.lang],settings.lang);
   const [picked, setSpecies] = useState<Species | null>(null);
   const species: Species = picked ?? selectedPet?.species ?? "Suns";
   const owner = selectedPet && selectedPet.species === species ? selectedPet.id : species;
@@ -638,13 +639,13 @@ function ChecklistPage() {
                     <span
                       className={`text-sm font-semibold ${checked ? "text-muted-foreground line-through" : ""}`}
                     >
-                      {i.text[settings.lang]}
+                      {localCopy(i.text[settings.lang],settings.lang)}
                     </span>
                   </button>
                   {i.to && (
                     <Link
                       to={i.to}
-                      aria-label={`${u.open}: ${i.text[settings.lang]}`}
+                      aria-label={`${u.open}: ${localCopy(i.text[settings.lang],settings.lang)}`}
                       className="ml-8 inline-flex min-h-11 items-center text-sm font-bold text-primary"
                     >
                       {u.open} <span aria-hidden="true">&nbsp;→</span>

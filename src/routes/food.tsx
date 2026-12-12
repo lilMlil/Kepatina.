@@ -1,3 +1,4 @@
+import {localCopy} from "@/lib/translation";
 import { IngredientReader } from "@/components/IngredientReader";
 import { matches, words } from "@/lib/planner";
 import { createFileRoute } from "@tanstack/react-router";
@@ -17,7 +18,7 @@ import foodI18n3 from "@/data/food-i18n-3.json";
 // The data is split into several smaller files so each one stays easy to edit/upload.
 const foodData = [...foodData1, ...foodData2, ...foodData3, ...foodData4];
 const tr = { ...foodI18n1, ...foodI18n2, ...foodI18n3 } as Record<string, Record<string, string>>;
-const tx = (v: string, lang: string) => (lang === "lv" || !v ? v : (tr[v]?.[lang] ?? v));
+const tx = (v: string, lang: string) => (lang === "lv" || !v ? v : localCopy(tr[v]?.[lang] ?? v,lang));
 
 export const Route = createFileRoute("/food")({
   component: FoodPage,
@@ -64,7 +65,7 @@ function FoodPage() {
           rank[a.status] - rank[b.status] || tx(a.name, lang).localeCompare(tx(b.name, lang), lang),
       )
       .slice(0, 60);
-  }, [nq, species, lang]);
+  }, [nq, species, lang, t]);
 
   const statusStyle = {
     Droši: { cls: "bg-safe-soft text-safe", label: t.statusSafe },
@@ -148,7 +149,7 @@ function FoodPage() {
           <p className="text-sm font-bold">{t.popular}</p>
           <div className="flex flex-wrap gap-2">
             {["šokolāde", "vīnogas", "sīpoli", "ksilitols"].map((x) => {
-              const l = (
+              const l = localCopy((
                 {
                   lv: x,
                   en: {
@@ -170,7 +171,7 @@ function FoodPage() {
                     ksilitols: "xylitol",
                   },
                 } as Record<string, string | Record<string, string>>
-              )[lang];
+              )[lang],lang);
               const label = typeof l === "string" ? l : (l?.[x] ?? x);
               return (
                 <Chip key={x} onClick={() => setQ(label)}>
