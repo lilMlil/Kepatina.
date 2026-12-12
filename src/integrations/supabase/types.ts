@@ -171,6 +171,19 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      sitter_manage: {
+        Args: {
+          op: string;
+          token?: string;
+          pet_name?: string;
+          notes?: string;
+          days?: number;
+          task_no?: number;
+        };
+        Returns: Json;
+      };
+      manage_finder: { Args: { op: string; k: string; n?: string }; Returns: Json };
+      open_finder: { Args: { token: string; message?: string }; Returns: Json };
       create_family: { Args: { initial: Json }; Returns: string };
       delete_my_account: { Args: never; Returns: undefined };
       join_family: { Args: { code: string }; Returns: string };

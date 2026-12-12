@@ -62,27 +62,32 @@ export async function showTestNotification(title: string, body: string) {
  * Re-plans every upcoming reminder / medication dose as a native notification.
  * They fire even when the app is closed. Called whenever the data changes.
  */
-export async function syncNativeSchedule(state: PlanState, title: string) {
+let queue = Promise.resolve();
+export function syncNativeSchedule(state: PlanState, title: string) {
+  queue = queue.then(() => applySchedule(state, title));
+  return queue;
+}
+async function applySchedule(state: PlanState, title: string) {
   if (!isNative()) return;
   try {
     const { LocalNotifications } = await import("@capacitor/local-notifications");
     const perm = await LocalNotifications.checkPermissions();
     const pending = await LocalNotifications.getPending();
-    if (pending.notifications.length)
-      await LocalNotifications.cancel({
-        notifications: pending.notifications.filter((n) => n.id !== 1).map((n) => ({ id: n.id })),
+    const plan = perm.display === "granted" ? planNotifications(state, new Date(), 60, 366) : [];
+    const wanted = new Set(plan.map((p) => notificationId(p.key)));
+    const obsolete = pending.notifications
+      .filter((n) => n.id !== 1 && !wanted.has(n.id))
+      .map(({ id }) => ({ id }));
+    if (obsolete.length) await LocalNotifications.cancel({ notifications: obsolete });
+    if (plan.length)
+      await LocalNotifications.schedule({
+        notifications: plan.map((p) => ({
+          id: notificationId(p.key),
+          title,
+          body: p.body,
+          schedule: { at: p.at, allowWhileIdle: true },
+        })),
       });
-    if (perm.display !== "granted") return;
-    const plan = planNotifications(state);
-    if (!plan.length) return;
-    await LocalNotifications.schedule({
-      notifications: plan.map((p) => ({
-        id: notificationId(p.key),
-        title,
-        body: p.body,
-        schedule: { at: p.at, allowWhileIdle: true },
-      })),
-    });
   } catch {
     /* scheduling is best-effort */
   }

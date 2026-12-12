@@ -1,4 +1,6 @@
-import {PetPlanner} from "@/components/PetPlanner";
+import { Sitter } from "@/components/Sitter";
+import { Journal } from "@/components/Journal";
+import { PetPlanner } from "@/components/PetPlanner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   BookOpen,
@@ -37,6 +39,7 @@ function Home() {
     meds = [],
     expenses = [],
     selectedPetId,
+    user,
     selectedPet,
     selectPet,
     owner,
@@ -50,12 +53,14 @@ function Home() {
     ru: ["Чек-лист для нового питомца", "Что подготовить до, в первую неделю и месяц"],
     fr: ["Check-list du nouvel animal", "À préparer avant, la première semaine et le premier mois"],
   }[settings.lang];
-  const carouselLabels = ({
-    lv: ["Iepriekšējais bloks", "Nākamais bloks"],
-    en: ["Previous card", "Next card"],
-    ru: ["Предыдущая карточка", "Следующая карточка"],
-    fr: ["Carte précédente", "Carte suivante"],
-  } as const)[settings.lang];
+  const carouselLabels = (
+    {
+      lv: ["Iepriekšējais bloks", "Nākamais bloks"],
+      en: ["Previous card", "Next card"],
+      ru: ["Предыдущая карточка", "Следующая карточка"],
+      fr: ["Carte précédente", "Carte suivante"],
+    } as const
+  )[settings.lang];
   const slides = [
     { to: "/checklist", icon: ClipboardCheck, title: checklistText[0], text: checklistText[1] },
     { to: "/care", icon: BookOpen, title: t.careGuides, text: t.careGuidesTool },
@@ -164,6 +169,10 @@ function Home() {
         </h1>
         <p className="relative mt-2 text-sm text-muted-foreground">{t.heroBody}</p>
       </section>
+      {(selectedPet ?? pets[0]) && (
+        <Journal key={selectedPet?.id ?? pets[0]?.id} pet={(selectedPet ?? pets[0])!} />
+      )}
+      <Sitter key={(user?.id ?? "") + selectedPetId} />
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">
@@ -203,7 +212,11 @@ function Home() {
       <PetPlanner navigation={carouselLabels} />
       {infoSlides.length > 0 && (
         <section>
-          <Carousel prevLabel={carouselLabels[0]} nextLabel={carouselLabels[1]} items={infoSlides} />
+          <Carousel
+            prevLabel={carouselLabels[0]}
+            nextLabel={carouselLabels[1]}
+            items={infoSlides}
+          />
         </section>
       )}
 
@@ -228,26 +241,47 @@ function Home() {
           )}
         </Link>
         <div className="grid grid-cols-3 gap-2 [&>a]:min-w-0 [&>a]:break-words [&>a]:[hyphens:auto] [&>a]:[overflow-wrap:anywhere]">
-          <Link to="/food" className="min-w-0 rounded-3xl border bg-card px-2 py-4 text-center shadow-soft">
+          <Link
+            to="/food"
+            className="min-w-0 rounded-3xl border bg-card px-2 py-4 text-center shadow-soft"
+          >
             <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-peach text-accent-foreground">
               <UtensilsCrossed className="h-5 w-5" />
             </span>
-            <h3 className="mt-3 text-[clamp(0.8rem,3.4vw,1rem)] font-semibold leading-tight">{t.tabFood}</h3>
-            <p className="mt-1 text-[clamp(0.65rem,2.8vw,0.75rem)] leading-snug text-muted-foreground">{t.foodHeroBody}</p>
+            <h3 className="mt-3 text-[clamp(0.8rem,3.4vw,1rem)] font-semibold leading-tight">
+              {t.tabFood}
+            </h3>
+            <p className="mt-1 text-[clamp(0.65rem,2.8vw,0.75rem)] leading-snug text-muted-foreground">
+              {t.foodHeroBody}
+            </p>
           </Link>
-          <Link to="/symptoms" className="min-w-0 rounded-3xl border bg-card px-2 py-4 text-center shadow-soft">
+          <Link
+            to="/symptoms"
+            className="min-w-0 rounded-3xl border bg-card px-2 py-4 text-center shadow-soft"
+          >
             <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-peach text-accent-foreground">
               <Stethoscope className="h-5 w-5" />
             </span>
-            <h3 className="mt-3 text-[clamp(0.8rem,3.4vw,1rem)] font-semibold leading-tight">{t.tabSymptoms}</h3>
-            <p className="mt-1 text-[clamp(0.65rem,2.8vw,0.75rem)] leading-snug text-muted-foreground">{t.symptomsTool}</p>
+            <h3 className="mt-3 text-[clamp(0.8rem,3.4vw,1rem)] font-semibold leading-tight">
+              {t.tabSymptoms}
+            </h3>
+            <p className="mt-1 text-[clamp(0.65rem,2.8vw,0.75rem)] leading-snug text-muted-foreground">
+              {t.symptomsTool}
+            </p>
           </Link>
-          <Link to="/reminders" className="min-w-0 rounded-3xl border bg-card px-2 py-4 text-center shadow-soft">
+          <Link
+            to="/reminders"
+            className="min-w-0 rounded-3xl border bg-card px-2 py-4 text-center shadow-soft"
+          >
             <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-peach text-accent-foreground">
               <Bell className="h-5 w-5" />
             </span>
-            <h3 className="mt-3 text-[clamp(0.8rem,3.4vw,1rem)] font-semibold leading-tight">{t.tabReminders}</h3>
-            <p className="mt-1 text-[clamp(0.65rem,2.8vw,0.75rem)] leading-snug text-muted-foreground">{t.remindersTool}</p>
+            <h3 className="mt-3 text-[clamp(0.8rem,3.4vw,1rem)] font-semibold leading-tight">
+              {t.tabReminders}
+            </h3>
+            <p className="mt-1 text-[clamp(0.65rem,2.8vw,0.75rem)] leading-snug text-muted-foreground">
+              {t.remindersTool}
+            </p>
           </Link>
         </div>
         <Carousel

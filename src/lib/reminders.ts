@@ -1,14 +1,9 @@
 export type Species =
-  | "Suns"
-  | "Kaķis"
-  | "Trusis"
-  | "Putns"
-  | "Kāmis"
-  | "Jūrascūciņa"
-  | "Rāpuļi"
-  | "Zivtiņas";
+  "Suns" | "Kaķis" | "Trusis" | "Putns" | "Kāmis" | "Jūrascūciņa" | "Rāpuļi" | "Zivtiņas";
 
 export interface Pet {
+  journal?: import("./journal").Entry[];
+  products?: Record<string, { name: string; grams: number }>;
   stock?: import("./planner").Stock | undefined;
   id: string;
   name: string;
@@ -49,6 +44,7 @@ export interface Reminder {
 /** Next due date strictly after `now` for a repeating reminder. */
 export function nextDueDate(dueAt: string, repeatDays: number, now = Date.now()): Date {
   const d = new Date(dueAt);
+  if (!Number.isSafeInteger(repeatDays) || repeatDays < 1) return new Date(NaN);
   do {
     d.setDate(d.getDate() + repeatDays);
   } while (d.getTime() <= now);
@@ -65,7 +61,17 @@ export function removePetFrom(pets: Pet[], reminders: Reminder[], petId: string)
 
 /** Reminders that are due and have not been notified yet for their current due date. */
 export function dueForNotification(reminders: Reminder[], now = Date.now()) {
-  return reminders.filter((r) => new Date(r.dueAt).getTime() <= now && r.notifiedFor !== r.dueAt);
+  return reminders.flatMap((r) => {
+    const first = Date.parse(r.dueAt);
+    if (!(first <= now)) return [];
+    let dueAt = r.dueAt;
+    if (r.repeatDays && r.repeatDays > 0 && Number.isSafeInteger(r.repeatDays)) {
+      const latest = nextDueDate(r.dueAt, r.repeatDays, now);
+      latest.setDate(latest.getDate() - r.repeatDays);
+      if (latest.getTime() > first) dueAt = latest.toISOString();
+    }
+    return r.notifiedFor === dueAt ? [] : [{ ...r, dueAt }];
+  });
 }
 
 /** Pet age from a YYYY-MM-DD birth date; null when missing, invalid or in the future. */

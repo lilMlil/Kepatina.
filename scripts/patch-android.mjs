@@ -115,6 +115,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(FileOpenerPlugin.class);
         registerPlugin(WidgetPlugin.class);
+        registerPlugin(VoicePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
@@ -125,7 +126,7 @@ public class MainActivity extends BridgeActivity {
   console.warn("Android java folder not found; documents will open through the share sheet.");
 }
 
-for (const name of ["CareWidget.java", "WidgetPlugin.java"]) {
+for (const name of ["CareWidget.java", "WidgetPlugin.java", "VoicePlugin.java"]) {
   cpSync("scripts/widget/" + name, javaDir + "/" + name);
 }
 cpSync("scripts/widget/res", "android/app/src/main/res", { recursive: true });

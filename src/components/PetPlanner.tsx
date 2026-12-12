@@ -1,3 +1,4 @@
+import { Barcode } from "@/components/SmartTools";
 import { Carousel } from "./Carousel";
 import { CareTransfer } from "./CareTransfer";
 import { useState, useEffect } from "react";
@@ -128,6 +129,13 @@ function StockPanel({ pet, today }: { pet: Pet; today: string }) {
           </span>
         )}
       </summary>
+      <Barcode
+        pet={pet}
+        fill={(n, g) => {
+          setName(n);
+          setGrams(g);
+        }}
+      />
       {info && (
         <p>
           {l[5]} {new Date(info.empty + "T12:00").toLocaleDateString(settings.lang)}

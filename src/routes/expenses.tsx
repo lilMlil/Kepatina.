@@ -1,3 +1,4 @@
+import { Spending } from "@/components/SmartTools";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Plus, Pencil, Trash2, X, Wallet } from "lucide-react";
@@ -29,6 +30,7 @@ function Expenses() {
     settings,
     pets,
     selectedPetId,
+    user,
     expenses = [],
     addExpense,
     updateExpense,
@@ -75,6 +77,7 @@ function Expenses() {
           <p className="text-3xl font-semibold text-primary">{money(expenseTotal(rows))}</p>
         </div>
       </section>
+      <Spending key={(user?.id ?? "") + filter} month={month} filter={filter} money={money} />
       {adding || editing ? (
         <ExpenseForm
           key={editing?.id ?? "new"}

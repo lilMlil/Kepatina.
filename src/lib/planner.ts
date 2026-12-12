@@ -21,13 +21,40 @@ export function happens(r: Reminder, date: string) {
   const delta = daysBetween(localDate(new Date(r.dueAt)), date);
   return delta === 0 || (delta > 0 && !!r.repeatDays && delta % r.repeatDays === 0);
 }
+// Only fold reviewed spelling variants. Avoid substring hits such as onion in union.
+const variants: Record<string, string> = Object.create(null);
+for (const group of [
+  "лук лука луку луком луке луковый луковая лукового луковым",
+  "чеснок чеснока чесноком чесночный чесночного",
+  "шоколад шоколада шоколадом шоколаде шоколадный шоколадная шоколадного",
+  "виноград винограда виноградом виноградный виноградного",
+  "ксилит ксилита ксилитом",
+  "изюм изюма изюмом",
+  "кофеин кофеина кофеином",
+  "onion onions",
+  "grape grapes",
+  "raisin raisins",
+  "chocolate chocolates",
+  "oignon oignons",
+  "chocolat chocolats",
+  "raisin raisins",
+  "sipoli sipolu sipols sipoliem",
+  "sokolade sokolades sokoladi",
+  "vinogas vinogu vinogam",
+]) {
+  const [key, ...other] = group.split(" ");
+  for (const term of other) variants[term] = key!;
+}
 export function words(v: string) {
   return v
     .toLowerCase()
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
+    .trim()
+    .split(/ +/)
+    .map((x) => (Object.hasOwn(variants, x) ? variants[x] : x))
+    .join(" ");
 }
 export function matches(text: string, aliases: string[]) {
   return aliases.some((a) => {

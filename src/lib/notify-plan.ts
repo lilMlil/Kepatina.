@@ -1,3 +1,4 @@
+import { nextDueDate } from "./reminders";
 import type { Pet, Reminder } from "./reminders";
 import { courseDay, doseKey, localDate, type MedCourse } from "./meds";
 
@@ -32,31 +33,34 @@ export function planNotifications(
   state: PlanState,
   now = new Date(),
   limit = MAX_PLANNED,
+  horizonDays = HORIZON_DAYS,
 ): PlannedNotification[] {
   const out: PlannedNotification[] = [];
-  const horizon = addDays(now, HORIZON_DAYS).getTime();
+  const horizon = addDays(now, horizonDays).getTime();
   const petName = (id: string) => state.pets?.find((p) => p.id === id)?.name ?? "";
 
   for (const r of state.reminders ?? []) {
     let at = new Date(r.dueAt);
     if (Number.isNaN(at.getTime())) continue;
+    const repeat = Number.isSafeInteger(r.repeatDays) && r.repeatDays! > 0 ? r.repeatDays : null;
+    if (at <= now && repeat) at = nextDueDate(r.dueAt, repeat, now.getTime());
     let guard = 0;
     while (guard++ < 60) {
-      if (at.getTime() > now.getTime() && at.getTime() <= horizon)
+      if (at.getTime() > now.getTime())
         out.push({
           key: `r:${r.id}:${at.toISOString()}`,
           at: new Date(at),
           body: `${petName(r.petId)}: ${r.title}`.replace(/^: /, ""),
         });
-      if (!r.repeatDays || r.repeatDays < 1) break;
-      at = addDays(at, r.repeatDays);
+      if (!repeat) break;
+      at = addDays(at, repeat);
       if (at.getTime() > horizon) break;
     }
   }
 
   for (const m of state.meds ?? []) {
-    for (let i = 0; i <= HORIZON_DAYS; i++) {
-      const day = addDays(now, i);
+    for (let i = 0; i <= Math.min(horizonDays, MAX_PLANNED); i++) {
+      const day = addDays(m.startDate > localDate(now) ? new Date(m.startDate + "T12:00") : now, i);
       const date = localDate(day);
       if (!courseDay(m, date)) continue;
       for (const time of m.times) {
@@ -72,7 +76,8 @@ export function planNotifications(
     }
   }
 
-  return out.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, limit);
+  const sorted = out.sort((a, b) => a.at.getTime() - b.at.getTime());
+  return sorted.slice(0, limit);
 }
 
 /** Small stable positive integer id for a notification key (required by the native API). */

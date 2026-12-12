@@ -1,4 +1,5 @@
-import {widgetSummary,updateWidget} from "./native/widget"
+import { record } from "./journal";
+import { widgetSummary, updateWidget } from "./native/widget";
 import {
   createContext,
   useCallback,
@@ -939,10 +940,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // so notifications arrive even when the app is closed.
   useEffect(() => {
     if (!ready || !isNative()) return;
-    void syncNativeSchedule(
-      { pets: state.pets, reminders: state.reminders, meds: state.meds ?? [] },
-      t.appName,
-    );
+    const refresh = () => {
+      if (document.visibilityState !== "hidden")
+        void syncNativeSchedule(
+          { pets: state.pets, reminders: state.reminders, meds: state.meds ?? [] },
+          t.appName,
+        );
+    };
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    const timer = setInterval(refresh, 6 * 3600000);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [ready, state.pets, state.reminders, state.meds, notif, t.appName]);
 
   // Web fallback (opened in a browser): notify for due reminders while the page is open.
@@ -952,6 +963,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       const due = dueForNotification(state.reminders);
       if (!due.length) return;
+      const sent = new Map<string, string>();
       due.forEach((r) => {
         const pet = state.pets.find((p) => p.id === r.petId);
         try {
@@ -959,14 +971,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
             body: r.title,
             icon: pet?.photo ?? "./icon-192.png",
           });
+          sent.set(r.id, r.dueAt);
         } catch {
-          /* ignore */
+          // Browser refused delivery. Leave it pending.
         }
       });
+      if (!sent.size) return;
       setState((s) => ({
         ...s,
         reminders: s.reminders.map((r) =>
-          due.some((d) => d.id === r.id) ? { ...r, notifiedFor: r.dueAt } : r,
+          sent.has(r.id) ? { ...r, notifiedFor: sent.get(r.id)! } : r,
         ),
       }));
     };
@@ -1084,9 +1098,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [settings.lang],
   );
 
-  useEffect(()=>{
-    if(ready) updateWidget(widgetSummary(state.pets,state.reminders,state.meds??[],settings.lang))
-  },[ready,state.pets,state.reminders,state.meds,settings.lang])
+  useEffect(() => {
+    if (ready)
+      updateWidget(widgetSummary(state.pets, state.reminders, state.meds ?? [], settings.lang));
+  }, [ready, state.pets, state.reminders, state.meds, settings.lang]);
 
   const value = useMemo<Ctx>(
     () => ({
@@ -1110,10 +1125,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setState((s) => {
           const r = s.reminders.find((x) => x.id === id);
           if (!r) return s;
-          if (!r.repeatDays) return { ...s, reminders: s.reminders.filter((x) => x.id !== id) };
+          const pets = record(s.pets, r.petId, s.owner.name, "task", r.title);
+          if (!r.repeatDays)
+            return { ...s, pets, reminders: s.reminders.filter((x) => x.id !== id) };
           const dueAt = nextDueDate(r.dueAt, r.repeatDays).toISOString();
           return {
             ...s,
+            pets,
             reminders: s.reminders.map((x) =>
               x.id === id ? { ...x, dueAt, notifiedFor: null } : x,
             ),
@@ -1192,12 +1210,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
       removeMed: (id) =>
         setState((s) => ({ ...s, meds: (s.meds ?? []).filter((m) => m.id !== id) })),
       toggleDose: (id, key) =>
-        setState((s) => ({
-          ...s,
-          meds: (s.meds ?? []).map((m) =>
-            m.id === id ? { ...m, done: { ...m.done, [key]: !m.done[key] } } : m,
-          ),
-        })),
+        setState((s) => {
+          const med = s.meds?.find((m) => m.id === id);
+          if (!med) return s;
+          return {
+            ...s,
+            pets: record(
+              s.pets,
+              med.petId,
+              s.owner.name,
+              med.done[key] ? "undo" : "dose",
+              med.name + " · " + key,
+            ),
+            meds: (s.meds ?? []).map((m) =>
+              m.id === id ? { ...m, done: { ...m.done, [key]: !m.done[key] } } : m,
+            ),
+          };
+        }),
       toggleCheck: (key) =>
         setState((s) => ({ ...s, checks: { ...s.checks, [key]: !s.checks[key] } })),
       addExpense: (expense) =>
@@ -1216,7 +1245,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       notif,
       enableNotifications,
       signOut: async () => {
-        updateWidget("")
+        updateWidget("");
         if (family && user) {
           setState(
             partitionPetState(stateRef.current, otherMembersPetIds(family, user.id)).privateState,

@@ -1,4 +1,5 @@
-import {ScanDocument} from "@/components/ScanDocument"
+import { Report } from "@/components/SmartTools";
+import { ScanDocument } from "@/components/ScanDocument";
 import { canUse, usePlus } from "@/lib/plus";
 import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -373,6 +374,17 @@ function DocumentSheet({
             }}
           />
           <ScanDocument pick={pick} />
+          {file?.type.startsWith("image/") && (
+            <Report
+              key={file.name + file.lastModified}
+              file={file}
+              apply={(v) => {
+                if (v.date) setDate(v.date);
+                if (v.title) setTitle(v.title);
+                if (v.vaccine) setCategory("vaccination");
+              }}
+            />
+          )}
           {shownFile && (
             <div className="flex items-center gap-3 rounded-2xl bg-muted px-3 py-2">
               {(() => {

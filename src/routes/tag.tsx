@@ -1,3 +1,5 @@
+import { PrivateTag } from "@/components/Finder";
+import { copyFor } from "@/lib/smart";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -23,16 +25,27 @@ const WEB_URL =
   (import.meta.env["VITE_PUBLIC_WEB_URL"] as string | undefined)?.replace(/\/+$/, "") ||
   (!isNative() && location.protocol === "https:" && location.hostname !== "localhost"
     ? location.href.split("#")[0]?.split("?")[0]?.replace(/\/+$/, "")
-    : "");
+    : isNative()
+      ? "https://lilmlil.github.io/Kepatina."
+      : "");
 
 export const Route = createFileRoute("/tag")({
   component: TagPage,
 });
 
 function TagPage() {
+  const { user, selectedPet, pets } = useApp();
+  return <TagEditor key={(user?.id ?? "") + ":" + (selectedPet ?? pets[0])?.id} />;
+}
+function TagEditor() {
   const { t, pets, selectedPet, selectPet, owner, settings } = useApp();
   const [note, setNote] = useState("");
-  const [showVet, setShowVet] = useState(true);
+  const [showVet, setShowVet] = useState(false);
+  const { user } = useApp();
+  const l = copyFor(settings.lang);
+  const [hidden, H] = useState(false),
+    [id, I] = useState("");
+  const phone = hidden ? undefined : owner.phone;
   const [qr, setQr] = useState("");
 
   const pet = selectedPet ?? pets[0];
@@ -41,6 +54,7 @@ function TagPage() {
   // with no website or server needed.
   const url = useMemo(() => {
     if (!pet) return "";
+    if (hidden) return id ? WEB_URL + "/#/found?d=private-" + id : "";
     const f = tagMedsDicts[settings.lang];
     if (WEB_URL) {
       const d = encodeTag({
@@ -64,11 +78,20 @@ function TagPage() {
     ]
       .filter(Boolean)
       .join("\n");
-  }, [pet, owner, showVet, note, settings.lang, t]);
+  }, [pet, owner, showVet, note, settings.lang, t, hidden, id]);
 
   useEffect(() => {
-    if (!url) return;
-    void QRCode.toDataURL(url, { margin: 1, width: 600, errorCorrectionLevel: "M" }).then(setQr);
+    let current = true;
+    setQr("");
+    if (url)
+      void QRCode.toDataURL(url, { margin: 4, width: 600, errorCorrectionLevel: "M" })
+        .then((q) => {
+          if (current) setQr(q);
+        })
+        .catch(() => toast.error(t.hPrintFail));
+    return () => {
+      current = false;
+    };
   }, [url]);
 
   if (!pet) {
@@ -86,7 +109,7 @@ function TagPage() {
     const title = `${pet.name} — ${t.tagTitle}`;
     if (!isNative()) return printReport(title, () => toast.error(t.hPrintFail));
     try {
-      const pdf = await createTagSheetPdf(qr, pet.name, t.tagScanMe, owner.phone, title);
+      const pdf = await createTagSheetPdf(qr, pet.name, t.tagScanMe, phone, title);
       await deliverPdf(pdf, safeFileName(`${pet.name}-${t.tagTitle}`, "pdf"), title);
     } catch {
       toast.error(t.hPrintFail);
@@ -110,7 +133,21 @@ function TagPage() {
           ))}
         </div>
       )}
-      {!owner.phone && (
+      {WEB_URL && user && (
+        <label className="block p-3">
+          <input
+            type="checkbox"
+            checked={hidden}
+            onChange={(e) => {
+              setQr("");
+              H(e.target.checked);
+            }}
+          />{" "}
+          {l("QR без телефона", "QR bez tālruņa", "Hide phone on QR", "QR sans téléphone")}
+        </label>
+      )}
+      {hidden && <PrivateTag pet={pet} change={I} />}
+      {!hidden && !owner.phone && (
         <Link
           to="/profile"
           className="block rounded-2xl bg-warn-soft px-4 py-3 text-sm font-bold text-warn"
@@ -126,52 +163,99 @@ function TagPage() {
           <div className="h-56 w-56" />
         )}
         <p className="text-lg font-semibold">{pet.name}</p>
-        {owner.phone && <p className="text-sm text-muted-foreground">{owner.phone}</p>}
+        {phone && <p className="text-sm text-muted-foreground">{phone}</p>}
       </Card>
-      <Card className="space-y-3">
-        <TextField
-          label={t.tagNote}
-          placeholder={t.tagNotePh}
-          maxLength={80}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-        />
-        {pet.vetPhone && (
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            <input
-              type="checkbox"
-              checked={showVet}
-              onChange={(e) => setShowVet(e.target.checked)}
-              className="h-4 w-4 accent-primary"
-            />
-            {t.tagShowVet}
-          </label>
-        )}
-        <p className="text-xs text-muted-foreground">{t.tagPrivacy}</p>
-      </Card>
-      <div className="grid grid-cols-2 gap-3">
-        <PrimaryButton className="col-span-2" disabled={!qr} onClick={() => void printTags()}>
-          <Printer className="h-4 w-4" /> {t.tagPrint}
-        </PrimaryButton>
-        <GhostButton
-          onClick={() => {
-            void navigator.clipboard?.writeText(url).then(() => toast.success(t.tagCopied));
-          }}
-        >
-          <Copy className="h-4 w-4" /> {t.tagCopy}
-        </GhostButton>
-        {WEB_URL && (
-          <a
-            href={url}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border bg-card px-4 py-3 text-sm font-bold text-primary"
+      {!hidden && (
+        <Card className="space-y-3">
+          <TextField
+            label={t.tagNote}
+            placeholder={t.tagNotePh}
+            maxLength={80}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+          {pet.vetPhone && (
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              <input
+                type="checkbox"
+                checked={showVet}
+                onChange={(e) => setShowVet(e.target.checked)}
+                className="h-4 w-4 accent-primary"
+              />
+              {t.tagShowVet}
+            </label>
+          )}
+          <p className="text-xs text-muted-foreground">{t.tagPrivacy}</p>
+        </Card>
+      )}
+      {url && (
+        <>
+          <textarea
+            className="w-full rounded-xl border bg-background p-3"
+            aria-label="QR"
+            readOnly
+            value={[
+              l("Потерялся", "Pazudis", "Missing", "Perdu"),
+              pet.name,
+              hidden ? "" : pet.color,
+              url,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          />
+          <GhostButton
+            onClick={async () => {
+              const text = [
+                l("Потерялся", "Pazudis", "Missing", "Perdu"),
+                pet.name,
+                hidden ? "" : pet.color,
+                url,
+              ]
+                .filter(Boolean)
+                .join(" · ");
+              try {
+                if (navigator.share) await navigator.share({ text });
+                else {
+                  await navigator.clipboard.writeText(text);
+                  toast.success(t.tagCopied);
+                }
+              } catch (e) {
+                if ((e as Error).name !== "AbortError") window.prompt(t.tagCopy, text);
+              }
+            }}
           >
-            <ExternalLink className="h-4 w-4" /> {t.tagOpen}
-          </a>
-        )}
-      </div>
-      {qr && <TagPrint qr={qr} name={pet.name} phone={owner.phone} label={t.tagScanMe} />}
+            {l(
+              "Поделиться объявлением",
+              "Kopīgot sludinājumu",
+              "Share missing pet notice",
+              "Partager l’avis de recherche",
+            )}
+          </GhostButton>
+          <div className="grid grid-cols-2 gap-3">
+            <PrimaryButton className="col-span-2" disabled={!qr} onClick={() => void printTags()}>
+              <Printer className="h-4 w-4" /> {t.tagPrint}
+            </PrimaryButton>
+            <GhostButton
+              onClick={() => {
+                void navigator.clipboard?.writeText(url).then(() => toast.success(t.tagCopied));
+              }}
+            >
+              <Copy className="h-4 w-4" /> {t.tagCopy}
+            </GhostButton>
+            {WEB_URL && (
+              <a
+                href={url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border bg-card px-4 py-3 text-sm font-bold text-primary"
+              >
+                <ExternalLink className="h-4 w-4" /> {t.tagOpen}
+              </a>
+            )}
+          </div>
+        </>
+      )}{" "}
+      {qr && <TagPrint qr={qr} name={pet.name} phone={phone} label={t.tagScanMe} />}
     </>
   );
 }

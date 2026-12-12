@@ -1,3 +1,4 @@
+import { Finder } from "@/components/Finder";
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { MessageSquare, PawPrint, Phone, Stethoscope } from "lucide-react";
@@ -15,7 +16,13 @@ function FoundPage() {
   const { d } = Route.useSearch();
   const { settings } = useApp();
   const tag = decodeTag(d);
-  const t = tagMedsDicts[tag?.l ?? settings.lang];
+  const [lang, setLang] = useState<keyof typeof tagMedsDicts>(() => {
+    const code = navigator.language.split("-")[0];
+    return code === "lv" || code === "ru" || code === "fr" || code === "en"
+      ? code
+      : (tag?.l ?? settings.lang);
+  });
+  const t = tagMedsDicts[lang];
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col gap-4 bg-background px-5 py-8">
@@ -29,7 +36,21 @@ function FoundPage() {
         />
         <span className="font-display text-xl font-semibold text-primary">Ķepatiņa</span>
       </div>
-      {!tag ? (
+      <div className="flex flex-wrap gap-2">
+        {(["lv", "ru", "en", "fr"] as const).map((x) => (
+          <button
+            key={x}
+            className="rounded-xl border p-3 aria-pressed:bg-secondary"
+            aria-pressed={lang === x}
+            onClick={() => setLang(x)}
+          >
+            {x.toUpperCase()}
+          </button>
+        ))}
+      </div>
+      {d.startsWith("private-") ? (
+        <Finder key={d} token={d.slice(8)} lang={lang} />
+      ) : !tag ? (
         <p className="rounded-3xl border bg-card p-5 text-center font-semibold">{t.foundInvalid}</p>
       ) : (
         <>
@@ -68,12 +89,7 @@ function FoundPage() {
               >
                 <MessageSquare className="h-5 w-5" /> {t.foundSms}
               </a>
-              <LocationSms
-                key={d}
-                phone={tag.p}
-                body={t.foundSmsBody + " " + tag.n}
-                lang={settings.lang}
-              />
+              <LocationSms key={d} phone={tag.p} body={t.foundSmsBody + " " + tag.n} lang={lang} />
             </div>
           )}
           {tag.v && (

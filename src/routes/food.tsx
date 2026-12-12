@@ -54,9 +54,10 @@ function FoodPage() {
       .filter(
         (e) =>
           e.animal === species &&
-          norm(
+          (norm(
             `${e.name} ${e.aliases} ${e.searchText} ${e.category} ${tx(e.name, lang)} ${tx(e.aliases, lang)} ${tx(e.category, lang)}`,
-          ).includes(nq),
+          ).includes(nq) ||
+            matches(words(q), [tx(e.name, lang), ...tx(e.aliases, lang).split(/[,;|]/)])),
       )
       .sort(
         (a, b) =>
