@@ -1,3 +1,5 @@
+import { IngredientReader } from "@/components/IngredientReader";
+import { matches, words } from "@/lib/planner";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
@@ -120,6 +122,26 @@ function FoodPage() {
         <p className="text-sm font-bold">{t.animal}</p>
         <SpeciesSelector value={species} onChange={setOverride} />
       </div>
+      <IngredientReader
+        find={(value) => {
+          const text = words(value);
+          const rank = { Bīstami: 0, Uzmanīgi: 1, Droši: 2 };
+          return entries
+            .filter(
+              (e) =>
+                e.animal === species &&
+                matches(
+                  text,
+                  ["lv", "en", "ru", "fr"].flatMap((code) => [
+                    tx(e.name, code),
+                    ...tx(e.aliases, code).split(/[,;|]/),
+                  ]),
+                ),
+            )
+            .sort((a, b) => rank[a.status] - rank[b.status])
+            .map((e) => ({ name: tx(e.name, lang), notes: tx(e.notes, lang), status: e.status }));
+        }}
+      />
       {!q && (
         <div className="space-y-2">
           <p className="text-sm font-bold">{t.popular}</p>

@@ -7,6 +7,10 @@ import { repeatDailyLabel } from "@/lib/reminders";
 import { DateField, TimeField } from "@/components/pickers";
 
 export const Route = createFileRoute("/reminder-new")({
+  validateSearch: (s: Record<string, unknown>): { date?: string } =>
+    typeof s["date"] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s["date"])
+      ? { date: s["date"] }
+      : {},
   component: NewReminder,
 });
 
@@ -31,7 +35,7 @@ function NewReminder() {
   const [petId, setPetId] = useState<string | null>(null);
   const [cat, setCat] = useState(0);
   const [title, setTitle] = useState("");
-  const [date, setDate] = useState(inDays(7));
+  const [date, setDate] = useState(Route.useSearch().date ?? inDays(7));
   const [time, setTime] = useState("09:00");
   const [rep, setRep] = useState<number | null>(null);
   const [err, setErr] = useState("");

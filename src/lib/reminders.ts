@@ -9,6 +9,7 @@ export type Species =
   | "Zivtiņas";
 
 export interface Pet {
+  stock?: import("./planner").Stock | undefined;
   id: string;
   name: string;
   species: Species;

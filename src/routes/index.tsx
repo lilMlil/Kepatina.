@@ -1,3 +1,4 @@
+import {PetPlanner} from "@/components/PetPlanner";
 import {CareTransfer} from "@/components/CareTransfer"
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -200,6 +201,7 @@ function Home() {
         )}
       </section>
 
+      <PetPlanner />
       <CareTransfer key={selectedPet?.id ?? pets[0]?.id} />
       {infoSlides.length > 0 && (
         <section>
