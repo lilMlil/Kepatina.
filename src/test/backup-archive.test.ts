@@ -9,11 +9,17 @@ import type { BackupSettings } from "@/lib/backup-archive";
 import { emptyState, type SavedState } from "@/lib/family-state";
 import type { StoredFileWithData } from "@/lib/media";
 
-const settings = { theme: "dark", lang: "en" } as const;
+const settings = { theme: "dark", lang: "en", locale: "lt" } as const;
 const state: SavedState = {
   ...emptyState,
   pets: [{ id: "pet-1", name: "Milo", species: "Suns", createdAt: "2026-01-01" }],
-  owner: { name: "Ada", photo: null, phone: "123" },
+  owner: {
+    vet: { name: "Vet", phone: "456" },
+    budgets: { "pet-1": "20" },
+    name: "Ada",
+    photo: null,
+    phone: "123",
+  },
   checks: { welcome: true },
 };
 const media: StoredFileWithData[] = [

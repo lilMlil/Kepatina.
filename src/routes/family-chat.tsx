@@ -1,6 +1,3 @@
-import { billing } from "@/lib/billing";
-import { canUse, usePlus } from "@/lib/plus";
-import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode, type TouchList } from "react";
 import { createPortal } from "react-dom";
@@ -602,8 +599,6 @@ function MediaViewer({
 }
 
 function FamilyChatPage() {
-  const { plus } = usePlus();
-  const canChat = canUse(plus, "family");
   const { t, family, user, online, settings } = useApp();
   const [messages, setMessages] = useState<FamilyMessage[]>([]);
   const [nicknames, setNicknames] = useState<Record<string, string>>({});
@@ -757,8 +752,7 @@ function FamilyChatPage() {
   }, [hiddenKey]);
 
   async function sendMessage(content: string) {
-    if (!canUse(billing.getSnapshot().plus, "family") || !family || !user || !online || sending)
-      return;
+    if (!family || !user || !online || sending) return;
     const text = content.trim();
     if (!text || text.length > MAX_MESSAGE_LENGTH) return;
     setSending(true);
@@ -780,8 +774,7 @@ function FamilyChatPage() {
   }
 
   async function sendMedia(file: Blob, kind: Exclude<MessageKind, "text">, fileName?: string) {
-    if (!canUse(billing.getSnapshot().plus, "family") || !family || !user || !online || sending)
-      return;
+    if (!family || !user || !online || sending) return;
     if (!file.size) {
       toast.error(t.famChatEmptyMedia);
       return;
@@ -1011,7 +1004,6 @@ function FamilyChatPage() {
   }
 
   async function startRecording() {
-    if (!canUse(billing.getSnapshot().plus, "family")) return;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       toast.error(t.famChatUnsupported);
       return;
@@ -1054,7 +1046,6 @@ function FamilyChatPage() {
     return (
       <>
         <PageHeading title={t.famChat} back="/profile" />
-        {!canChat && <UpgradePrompt />}
         <Card className="space-y-3">
           <p className="text-sm text-muted-foreground">
             {user ? t.famChatNoFamily : t.famNeedAccount}
@@ -1185,7 +1176,7 @@ function FamilyChatPage() {
             })
           )}
         </div>
-        {canChat ? (
+        {
           <form
             className="flex items-end gap-2 border-t pt-3"
             onSubmit={(event) => {
@@ -1258,9 +1249,7 @@ function FamilyChatPage() {
               <ArrowUp className="h-5 w-5" />
             </button>
           </form>
-        ) : (
-          <UpgradePrompt />
-        )}
+        }
       </Card>
       {viewerIndex >= 0 && (
         <MediaViewer

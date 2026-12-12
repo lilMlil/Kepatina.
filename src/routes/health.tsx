@@ -1,6 +1,4 @@
 import { deleteLocalFiles } from "@/lib/media";
-import { canUse, usePlus } from "@/lib/plus";
-import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -75,7 +73,6 @@ function ageText(t: Dict, birthDate?: string) {
 }
 
 function HealthPage() {
-  const { plus } = usePlus();
   const { t, pets, selectedPetId, selectPet } = useApp();
   const [tab, setTab] = useState<Tab>("weight");
   const pet = pets.find((p) => p.id === selectedPetId) ?? pets[0];
@@ -145,14 +142,7 @@ function HealthPage() {
           {tab === "vaccines" && <VaccinesTab pet={pet} />}
           {tab === "visits" && <VisitsTab pet={pet} />}
 
-          {canUse(plus, "medicalExport") ? (
-            <ExportCard pet={pet} />
-          ) : (
-            <Card>
-              <p className="text-sm">{t.hExport}</p>
-              <UpgradePrompt />
-            </Card>
-          )}
+          {<ExportCard pet={pet} />}
         </>
       )}
     </>
@@ -171,8 +161,6 @@ function RecordDocuments({
   recordDate: string;
 }) {
   const { t, documents, addDocument, removeDocument } = useApp();
-  const { plus } = usePlus();
-  const canAdd = canUse(plus, "addDocument", documents.length);
   const { ask, dialog } = useConfirm();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -200,7 +188,7 @@ function RecordDocuments({
   };
 
   const pick = async (file: File | null) => {
-    if (!file || busy || !canAdd) return;
+    if (!file || busy) return;
     if (!file.size || file.size > MAX_LOCAL_FILE_BYTES) return void toast.error(t.memoryFileLimit);
     setBusy(true);
     try {
@@ -264,7 +252,7 @@ function RecordDocuments({
           void pick(file);
         }}
       />
-      {canAdd ? (
+      {
         <button
           type="button"
           disabled={busy}
@@ -274,9 +262,7 @@ function RecordDocuments({
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
           {t.hAttach}
         </button>
-      ) : (
-        <UpgradePrompt documentsFull={plus} />
-      )}
+      }
       {dialog}
     </div>
   );
@@ -285,7 +271,6 @@ function RecordDocuments({
 /* ------------------------------------------------------------------ weight */
 
 function WeightTab({ pet }: { pet: Pet }) {
-  const { plus } = usePlus();
   const { t, weights, addWeight, removeWeight, settings } = useApp();
   const { ask, dialog } = useConfirm();
   const [date, setDate] = useState(todayISO());
@@ -381,7 +366,7 @@ function WeightTab({ pet }: { pet: Pet }) {
                 value={first && first !== last ? delta(last.kg, first.kg) : "—"}
               />
             </div>
-            {canUse(plus, "charts") ? (
+            {
               <>
                 <div
                   className="h-56 w-full text-muted-foreground [&_.recharts-line-curve]:stroke-primary [&_.recharts-line-dot]:fill-primary [&_.recharts-line-dot]:stroke-primary"
@@ -429,12 +414,9 @@ function WeightTab({ pet }: { pet: Pet }) {
                   <p className="text-xs text-muted-foreground">{t.hNeedTwo}</p>
                 )}
               </>
-            ) : (
-              <UpgradePrompt />
-            )}
+            }
           </>
         )}
-        {!last && !canUse(plus, "charts") && <UpgradePrompt />}
       </Card>
 
       {history.length > 0 && (
@@ -679,8 +661,6 @@ function VaccinesTab({ pet }: { pet: Pet }) {
 /* ------------------------------------------------------------------ visits */
 
 function VisitsTab({ pet }: { pet: Pet }) {
-  const { plus } = usePlus();
-  const canAddVisit = canUse(plus, "visits");
   const { t, visits, addVisit, removeVisit, settings } = useApp();
   const { ask, dialog } = useConfirm();
   const [date, setDate] = useState(todayISO());
@@ -692,7 +672,6 @@ function VisitsTab({ pet }: { pet: Pet }) {
   const list = sortByDateDesc(visits.filter((v) => v.petId === pet.id));
 
   const submit = () => {
-    if (!canAddVisit) return;
     if (!reason.trim()) return setErr(t.hNeedReason);
     if (!date) return setErr(t.hNeedDate);
     if (date > todayISO()) return setErr(t.hDateInFuture);
@@ -712,7 +691,7 @@ function VisitsTab({ pet }: { pet: Pet }) {
 
   return (
     <>
-      {canAddVisit ? (
+      {
         <Card className="space-y-4">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Stethoscope className="h-5 w-5 text-primary" /> {t.hAdd}
@@ -757,9 +736,7 @@ function VisitsTab({ pet }: { pet: Pet }) {
             {t.hSave}
           </PrimaryButton>
         </Card>
-      ) : (
-        <UpgradePrompt />
-      )}
+      }
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">{t.hHistory}</h2>

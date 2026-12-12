@@ -22,7 +22,7 @@ export function Sitter() {
     [days, D] = useState(1),
     [error, E] = useState(false),
     [busy, B] = useState(false),
-    [open, O] = useState(false);
+    [open, O] = useState(true);
   const lock = useRef(false);
   async function run(op: string, args: Record<string, string | number> = {}) {
     if (!user || lock.current) return;
@@ -61,6 +61,7 @@ export function Sitter() {
   const revoke = l("Отозвать", "Atsaukt", "Revoke", "Révoquer");
   return (
     <details
+      open={open}
       className={box}
       onToggle={(e) => {
         if (e.target === e.currentTarget) O(e.currentTarget.open);

@@ -1,7 +1,5 @@
 import { Report } from "@/components/SmartTools";
 import { ScanDocument } from "@/components/ScanDocument";
-import { canUse, usePlus } from "@/lib/plus";
-import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -246,8 +244,6 @@ function DocumentSheet({
   onClose: () => void;
 }) {
   const { t, documents, addDocument, updateDocuments } = useApp();
-  const { plus } = usePlus();
-  const canAdd = canUse(plus, "addDocument", documents.length);
   const fileInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const [date, setDate] = useState(entry?.date ?? todayISO());
@@ -269,7 +265,7 @@ function DocumentSheet({
   };
 
   const save = async () => {
-    if (saving || (!entry && !canAdd)) return;
+    if (saving) return;
     if (!title.trim()) return setError(t.documentsNeedName);
     if (!date) return setError(t.memoryNeedDate);
     if (!entry && !file) return setError(t.documentsNeedFile);
@@ -341,13 +337,9 @@ function DocumentSheet({
       title={entry ? t.documentsEdit : t.documentsAdd}
       onClose={onClose}
       footer={
-        !entry && !canAdd ? (
-          <UpgradePrompt documentsFull={plus} />
-        ) : (
-          <PrimaryButton className="w-full" disabled={saving} onClick={() => void save()}>
-            {t.documentsSave}
-          </PrimaryButton>
-        )
+        <PrimaryButton className="w-full" disabled={saving} onClick={() => void save()}>
+          {t.documentsSave}
+        </PrimaryButton>
       }
     >
       <div className="space-y-4 pt-1">
@@ -485,7 +477,6 @@ function DocumentSheet({
 type SheetState = { mode: "add" } | { mode: "edit"; id: string };
 
 function DocumentsPage() {
-  const { plus } = usePlus();
   const {
     t,
     pets,
@@ -610,13 +601,11 @@ function DocumentsPage() {
             </div>
           )}
 
-          {canUse(plus, "addDocument", documents.length) ? (
+          {
             <PrimaryButton className="w-full" onClick={() => setSheet({ mode: "add" })}>
               <Plus className="h-5 w-5" aria-hidden="true" /> {t.documentsAdd}
             </PrimaryButton>
-          ) : (
-            <UpgradePrompt documentsFull={plus} />
-          )}
+          }
 
           {all.length > 0 && (
             <div className="space-y-3">

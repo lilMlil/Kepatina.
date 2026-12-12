@@ -14,16 +14,17 @@ export function Spending({
   filter: string;
   money: (c: number) => string;
 }) {
-  const { settings, expenses = [], user } = useApp();
+  const { settings, expenses = [], user, owner, setOwner } = useApp();
   const l = copyFor(settings.lang);
   const key = "kepatina/budget/" + (user?.id || "local") + "/" + filter;
-  const [budget, set] = useState(() => {
+  const [oldBudget] = useState(() => {
     try {
       return localStorage.getItem(key) || "";
     } catch {
       return "";
     }
   });
+  const budget=owner.budgets?.[filter]??oldBudget;
   const max = parseExpenseAmount(budget);
   const { last, total, forecast, delta } = summary(
     expenses.filter((e) => !filter || e.petId === filter),
@@ -51,17 +52,17 @@ export function Spending({
       )}
       <label>
         {l(
-          "Бюджет на месяц на этом устройстве",
-          "Mēneša budžets šajā ierīcē",
-          "Monthly budget on this device",
-          "Budget mensuel sur cet appareil",
+          "Бюджет на месяц",
+          "Mēneša budžets",
+          "Monthly budget",
+          "Budget mensuel",
         )}{" "}
         (€)
         <input
           inputMode="decimal"
           value={budget}
           onChange={(e) => {
-            set(e.target.value);
+            setOwner({budgets:{...owner.budgets,[filter]:e.target.value}});
             try {
               localStorage.setItem(key, e.target.value);
             } catch {}

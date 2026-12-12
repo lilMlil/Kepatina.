@@ -22,16 +22,15 @@ import { Route as MedsRouteImport } from './routes/meds'
 import { Route as MemoriesRouteImport } from './routes/memories'
 import { Route as PassportRouteImport } from './routes/passport'
 import { Route as PetsRouteImport } from './routes/pets'
-import { Route as PlusRouteImport } from './routes/plus'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ReminderNewRouteImport } from './routes/reminder-new'
 import { Route as RemindersRouteImport } from './routes/reminders'
 import { Route as SeasonalRouteImport } from './routes/seasonal'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SitterRouteImport } from './routes/sitter'
 import { Route as SymptomsRouteImport } from './routes/symptoms'
 import { Route as TagRouteImport } from './routes/tag'
-import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VaccinesRouteImport } from './routes/vaccines'
 
 const IndexRoute = IndexRouteImport.update({
@@ -99,11 +98,6 @@ const PetsRoute = PetsRouteImport.update({
   path: '/pets',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PlusRoute = PlusRouteImport.update({
-  id: '/plus',
-  path: '/plus',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -134,6 +128,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitterRoute = SitterRouteImport.update({
+  id: '/sitter',
+  path: '/sitter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SymptomsRoute = SymptomsRouteImport.update({
   id: '/symptoms',
   path: '/symptoms',
@@ -142,11 +141,6 @@ const SymptomsRoute = SymptomsRouteImport.update({
 const TagRoute = TagRouteImport.update({
   id: '/tag',
   path: '/tag',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VaccinesRoute = VaccinesRouteImport.update({
@@ -169,16 +163,15 @@ export interface FileRoutesByFullPath {
   '/memories': typeof MemoriesRoute
   '/passport': typeof PassportRoute
   '/pets': typeof PetsRoute
-  '/plus': typeof PlusRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reminder-new': typeof ReminderNewRoute
   '/reminders': typeof RemindersRoute
   '/seasonal': typeof SeasonalRoute
   '/settings': typeof SettingsRoute
+  '/sitter': typeof SitterRoute
   '/symptoms': typeof SymptomsRoute
   '/tag': typeof TagRoute
-  '/terms': typeof TermsRoute
   '/vaccines': typeof VaccinesRoute
 }
 export interface FileRoutesByTo {
@@ -195,16 +188,15 @@ export interface FileRoutesByTo {
   '/memories': typeof MemoriesRoute
   '/passport': typeof PassportRoute
   '/pets': typeof PetsRoute
-  '/plus': typeof PlusRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reminder-new': typeof ReminderNewRoute
   '/reminders': typeof RemindersRoute
   '/seasonal': typeof SeasonalRoute
   '/settings': typeof SettingsRoute
+  '/sitter': typeof SitterRoute
   '/symptoms': typeof SymptomsRoute
   '/tag': typeof TagRoute
-  '/terms': typeof TermsRoute
   '/vaccines': typeof VaccinesRoute
 }
 export interface FileRoutesById {
@@ -222,16 +214,15 @@ export interface FileRoutesById {
   '/memories': typeof MemoriesRoute
   '/passport': typeof PassportRoute
   '/pets': typeof PetsRoute
-  '/plus': typeof PlusRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reminder-new': typeof ReminderNewRoute
   '/reminders': typeof RemindersRoute
   '/seasonal': typeof SeasonalRoute
   '/settings': typeof SettingsRoute
+  '/sitter': typeof SitterRoute
   '/symptoms': typeof SymptomsRoute
   '/tag': typeof TagRoute
-  '/terms': typeof TermsRoute
   '/vaccines': typeof VaccinesRoute
 }
 export interface FileRouteTypes {
@@ -250,16 +241,15 @@ export interface FileRouteTypes {
     | '/memories'
     | '/passport'
     | '/pets'
-    | '/plus'
     | '/privacy'
     | '/profile'
     | '/reminder-new'
     | '/reminders'
     | '/seasonal'
     | '/settings'
+    | '/sitter'
     | '/symptoms'
     | '/tag'
-    | '/terms'
     | '/vaccines'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -276,16 +266,15 @@ export interface FileRouteTypes {
     | '/memories'
     | '/passport'
     | '/pets'
-    | '/plus'
     | '/privacy'
     | '/profile'
     | '/reminder-new'
     | '/reminders'
     | '/seasonal'
     | '/settings'
+    | '/sitter'
     | '/symptoms'
     | '/tag'
-    | '/terms'
     | '/vaccines'
   id:
     | '__root__'
@@ -302,16 +291,15 @@ export interface FileRouteTypes {
     | '/memories'
     | '/passport'
     | '/pets'
-    | '/plus'
     | '/privacy'
     | '/profile'
     | '/reminder-new'
     | '/reminders'
     | '/seasonal'
     | '/settings'
+    | '/sitter'
     | '/symptoms'
     | '/tag'
-    | '/terms'
     | '/vaccines'
   fileRoutesById: FileRoutesById
 }
@@ -329,16 +317,15 @@ export interface RootRouteChildren {
   MemoriesRoute: typeof MemoriesRoute
   PassportRoute: typeof PassportRoute
   PetsRoute: typeof PetsRoute
-  PlusRoute: typeof PlusRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   ReminderNewRoute: typeof ReminderNewRoute
   RemindersRoute: typeof RemindersRoute
   SeasonalRoute: typeof SeasonalRoute
   SettingsRoute: typeof SettingsRoute
+  SitterRoute: typeof SitterRoute
   SymptomsRoute: typeof SymptomsRoute
   TagRoute: typeof TagRoute
-  TermsRoute: typeof TermsRoute
   VaccinesRoute: typeof VaccinesRoute
 }
 
@@ -435,13 +422,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PetsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/plus': {
-      id: '/plus'
-      path: '/plus'
-      fullPath: '/plus'
-      preLoaderRoute: typeof PlusRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -484,6 +464,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitter': {
+      id: '/sitter'
+      path: '/sitter'
+      fullPath: '/sitter'
+      preLoaderRoute: typeof SitterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/symptoms': {
       id: '/symptoms'
       path: '/symptoms'
@@ -496,13 +483,6 @@ declare module '@tanstack/react-router' {
       path: '/tag'
       fullPath: '/tag'
       preLoaderRoute: typeof TagRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/vaccines': {
@@ -529,16 +509,15 @@ const rootRouteChildren: RootRouteChildren = {
   MemoriesRoute: MemoriesRoute,
   PassportRoute: PassportRoute,
   PetsRoute: PetsRoute,
-  PlusRoute: PlusRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   ReminderNewRoute: ReminderNewRoute,
   RemindersRoute: RemindersRoute,
   SeasonalRoute: SeasonalRoute,
   SettingsRoute: SettingsRoute,
+  SitterRoute: SitterRoute,
   SymptomsRoute: SymptomsRoute,
   TagRoute: TagRoute,
-  TermsRoute: TermsRoute,
   VaccinesRoute: VaccinesRoute,
 }
 export const routeTree = rootRouteImport

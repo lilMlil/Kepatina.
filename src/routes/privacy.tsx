@@ -1,11 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Card, PageHeading } from "@/components/kit";
-import { fillPrivacy, privacyDocs } from "@/lib/privacy-i18n";
+import { fillPrivacy as fillTemplate, privacyDocs } from "@/lib/privacy-i18n";
 import { useApp } from "@/lib/store";
 
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
 });
+
+function fillPrivacy(text: string) {
+  const current = text.replace(/ (un lieto|and have|и у вас есть|et avez) Plus/, "");
+  return fillTemplate(current.includes("RevenueCat") ? current.split(". ")[0] + "." : current);
+}
 
 function PrivacyPage() {
   const { settings } = useApp();

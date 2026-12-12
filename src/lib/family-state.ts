@@ -5,6 +5,8 @@ import type { Pet, Reminder } from "./reminders";
 import type { VaccineEntry, VisitEntry, WeightEntry } from "./health";
 
 export interface Owner {
+  vet?: { name: string; phone: string };
+  budgets?: Record<string, string>;
   name: string;
   photo: string | null;
   phone?: string;

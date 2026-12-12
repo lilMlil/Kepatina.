@@ -1,6 +1,3 @@
-import { plusCopy } from "@/lib/plus-i18n";
-import { canUse, usePlus } from "@/lib/plus";
-import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
@@ -38,7 +35,6 @@ export const Route = createFileRoute("/profile")({
 });
 
 function ProfilePage() {
-  const { plus } = usePlus();
   const { t, owner, setOwner, user, signOut, pets, settings, family, deleteAccount, recovery } =
     useApp();
   const c = accountCopy[settings.lang];
@@ -99,16 +95,11 @@ function ProfilePage() {
             <p className="text-sm">
               {t.signedInAs} <b>{user.email}</b>
             </p>
-            {canUse(plus, "cloud") ? (
+            {
               <p className="flex items-center gap-2 text-sm font-semibold text-safe">
                 <Cloud className="h-4 w-4" /> {t.synced}
               </p>
-            ) : (
-              <div>
-                <p className="text-sm">{plusCopy[settings.lang].benefits[2]}</p>
-                <UpgradePrompt />
-              </div>
-            )}
+            }
             <GhostButton onClick={() => void signOut()}>
               <LogOut className="h-4 w-4" /> {t.signOut}
             </GhostButton>
@@ -328,8 +319,6 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 function FamilyCard() {
-  const { plus } = usePlus();
-  const canShare = canUse(plus, "family");
   const {
     t,
     user,
@@ -454,7 +443,7 @@ function FamilyCard() {
           >
             {t.famChatOpen}
           </Link>
-          {canShare ? (
+          {
             <div className="space-y-1">
               <p className="text-xs font-bold text-muted-foreground">{t.famCode}</p>
               <div className="flex items-center gap-2">
@@ -499,13 +488,7 @@ function FamilyCard() {
                 </button>
               )}
             </div>
-          ) : (
-            <div className="space-y-1">
-              <p className="text-xs font-bold text-muted-foreground">{t.famCode}</p>
-              <p className="font-mono font-bold">{formatCode(family.code)}</p>
-              <UpgradePrompt />
-            </div>
-          )}
+          }
           <div className="space-y-1">
             <p className="text-xs font-bold text-muted-foreground">
               {t.famMembers} · {family.members.length}/{FAMILY_MAX_MEMBERS}
@@ -606,7 +589,7 @@ function FamilyCard() {
             {t.famLeave}
           </GhostButton>
         </>
-      ) : canShare ? (
+      ) : (
         <>
           <PrimaryButton
             className="w-full"
@@ -648,8 +631,6 @@ function FamilyCard() {
             </GhostButton>
           </form>
         </>
-      ) : (
-        <UpgradePrompt />
       )}
       {dialog}
     </Card>

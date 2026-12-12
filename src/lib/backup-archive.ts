@@ -1,9 +1,11 @@
+import { type Locale, languages, baseLanguage } from "./locales";
 import JSZip from "jszip";
 import { emptyState, type SavedState } from "./family-state";
 import type { Lang } from "./i18n";
 import type { StoredFileWithData } from "./media";
 
 export interface BackupSettings {
+  locale?: Locale;
   theme: "light" | "dark";
   lang: Lang;
 }
@@ -55,6 +57,8 @@ export function hasBackupContent(state: SavedState): boolean {
     Object.keys(state.checks).length ||
     state.owner.name ||
     state.owner.photo ||
+    state.owner.vet ||
+    Object.keys(state.owner.budgets ?? {}).length ||
     state.owner.phone
   );
 }
@@ -93,6 +97,13 @@ function validateState(value: unknown): SavedState {
     !(owner["photo"] === null || typeof owner["photo"] === "string") ||
     !isRecord(checks) ||
     Object.values(checks).some((checked) => typeof checked !== "boolean") ||
+    (owner["vet"] !== undefined &&
+      (!isRecord(owner["vet"]) ||
+        typeof owner["vet"]["name"] !== "string" ||
+        typeof owner["vet"]["phone"] !== "string")) ||
+    (owner["budgets"] !== undefined &&
+      (!isRecord(owner["budgets"]) ||
+        Object.values(owner["budgets"]).some((v) => typeof v !== "string"))) ||
     (owner["phone"] !== undefined && typeof owner["phone"] !== "string") ||
     !(selectedPetId === null || typeof selectedPetId === "string")
   ) {
@@ -109,6 +120,9 @@ function validateSettings(value: unknown): BackupSettings {
   ) {
     throw new Error("Backup app settings are invalid.");
   }
+  const locale = value["locale"] as Locale;
+  if (typeof locale === "string" && Object.hasOwn(languages, locale))
+    return { theme: value["theme"], lang: baseLanguage(locale), locale };
   return { theme: value["theme"], lang: value["lang"] as Lang };
 }
 

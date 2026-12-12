@@ -1,3 +1,4 @@
+import { languages, type Locale, localeOf } from "@/lib/locales";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef } from "react";
 import { toast } from "sonner";
@@ -134,18 +135,11 @@ function SettingsPage() {
       <Card className="space-y-3">
         <h2 className="font-semibold">{t.language}</h2>
         <div className="grid grid-cols-2 gap-3">
-          <Option active={settings.lang === "lv"} onClick={() => setLang("lv")}>
-            🇱🇻 Latviešu
-          </Option>
-          <Option active={settings.lang === "en"} onClick={() => setLang("en")}>
-            🇬🇧 English
-          </Option>
-          <Option active={settings.lang === "ru"} onClick={() => setLang("ru")}>
-            🇷🇺 Русский
-          </Option>
-          <Option active={settings.lang === "fr"} onClick={() => setLang("fr")}>
-            🇫🇷 Français
-          </Option>
+          {(Object.keys(languages) as Locale[]).map((code) => (
+            <Option key={code} active={localeOf(settings) === code} onClick={() => setLang(code)}>
+              {languages[code]}
+            </Option>
+          ))}
         </div>
       </Card>
       <Card className="space-y-3">
@@ -170,12 +164,6 @@ function SettingsPage() {
           />
         </div>
       </Card>
-      <Link
-        to="/plus"
-        className="flex items-center gap-2 rounded-3xl border bg-card p-4 font-bold text-primary shadow-soft"
-      >
-        Ķepatiņa Plus
-      </Link>
       <Link
         to="/privacy"
         className="flex items-center gap-2 rounded-3xl border bg-card p-4 font-bold shadow-soft"

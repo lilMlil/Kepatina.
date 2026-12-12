@@ -1,5 +1,3 @@
-import { canUse, usePlus } from "@/lib/plus";
-import { UpgradePrompt } from "@/components/UpgradePrompt";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import {
@@ -47,7 +45,6 @@ export const Route = createFileRoute("/pets")({
 });
 
 function PetsPage() {
-  const { plus } = usePlus();
   const {
     t,
     pets,
@@ -75,9 +72,7 @@ function PetsPage() {
   const [photoFor, setPhotoFor] = useState<string | null>(null);
   const [medOpen, setMedOpen] = useState<string | null>(null);
 
-  const canAddPet = canUse(plus, "addPet", pets.length);
   const submit = () => {
-    if (!canAddPet) return;
     if (!name.trim()) return setErr(t.needName);
     addPet(name, species, photo);
     setName("");
@@ -88,7 +83,7 @@ function PetsPage() {
   return (
     <>
       <PageHeading back="/" eyebrow={t.petsEyebrow} title={t.yourPets} subtitle={t.petsSubtitle} />
-      {canAddPet ? (
+      {
         <Card className="space-y-4">
           <h2 className="text-lg font-semibold">{t.addPet}</h2>
           <AvatarPicker value={photo} onChange={setPhoto} />
@@ -111,9 +106,7 @@ function PetsPage() {
             {t.savePet}
           </PrimaryButton>
         </Card>
-      ) : (
-        <UpgradePrompt />
-      )}
+      }
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{t.savedPets}</h2>
@@ -177,25 +170,21 @@ function PetsPage() {
               <div className="rounded-2xl border bg-card px-4 py-3">
                 <p className="mb-2 text-xs text-muted-foreground">{c.sharePetDescription}</p>
                 {canManagePet(p.id) ? (
-                  canUse(plus, "family") ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const nextShared = !family.sharedPetOwners[p.id];
-                        if (!setPetShared(p.id, nextShared)) {
-                          toast.error(c.petShareError);
-                          return;
-                        }
-                        toast.success(nextShared ? c.petShared : c.petUnshared);
-                      }}
-                      className="inline-flex items-center gap-2 text-sm font-bold text-primary"
-                    >
-                      <Share2 className="h-4 w-4" />
-                      {family.sharedPetOwners[p.id] ? c.stopSharingPet : c.sharePet}
-                    </button>
-                  ) : (
-                    <UpgradePrompt />
-                  )
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextShared = !family.sharedPetOwners[p.id];
+                      if (!setPetShared(p.id, nextShared)) {
+                        toast.error(c.petShareError);
+                        return;
+                      }
+                      toast.success(nextShared ? c.petShared : c.petUnshared);
+                    }}
+                    className="inline-flex items-center gap-2 text-sm font-bold text-primary"
+                  >
+                    <Share2 className="h-4 w-4" />
+                    {family.sharedPetOwners[p.id] ? c.stopSharingPet : c.sharePet}
+                  </button>
                 ) : (
                   <p className="text-sm font-bold text-muted-foreground">{c.sharedByFamily}</p>
                 )}

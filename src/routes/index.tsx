@@ -1,4 +1,5 @@
-import { Sitter } from "@/components/Sitter";
+import { cardLabels, localeOf } from "@/lib/locales";
+import { UserRound } from "lucide-react";
 import { Journal } from "@/components/Journal";
 import { PetPlanner } from "@/components/PetPlanner";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -39,7 +40,6 @@ function Home() {
     meds = [],
     expenses = [],
     selectedPetId,
-    user,
     selectedPet,
     selectPet,
     owner,
@@ -61,7 +61,10 @@ function Home() {
       fr: ["Carte précédente", "Carte suivante"],
     } as const
   )[settings.lang];
+  const labels = cardLabels(localeOf(settings));
   const slides = [
+    { to: "/sitter", icon: UserRound, title: labels[0], text: labels[3] },
+    { to: "/tag", icon: QrCode, title: labels[1], text: labels[2], privateMode: true },
     { to: "/checklist", icon: ClipboardCheck, title: checklistText[0], text: checklistText[1] },
     { to: "/care", icon: BookOpen, title: t.careGuides, text: t.careGuidesTool },
     { to: "/tag", icon: QrCode, title: t.tagTitle, text: t.tagTool },
@@ -98,7 +101,7 @@ function Home() {
     (e) => (!selectedPetId || e.petId === selectedPetId) && e.date.startsWith(monthKey),
   );
   const money = (cents: number) =>
-    new Intl.NumberFormat(settings.lang, { style: "currency", currency: "EUR" }).format(
+    new Intl.NumberFormat(localeOf(settings), { style: "currency", currency: "EUR" }).format(
       cents / 100,
     );
   // The newest expense of the month is shown as a card like the reminders; the month total sits in its header.
@@ -120,7 +123,7 @@ function Home() {
           <span className="block break-words text-lg font-semibold leading-tight">{r.title}</span>
           <span className="block text-xs text-muted-foreground">{r.meta}</span>
           <span className="mt-auto block text-sm font-bold text-primary">
-            {r.at.toLocaleString(settings.lang, {
+            {r.at.toLocaleString(localeOf(settings), {
               dateStyle: "medium",
               timeStyle: "short",
             })}
@@ -172,7 +175,6 @@ function Home() {
       {(selectedPet ?? pets[0]) && (
         <Journal key={selectedPet?.id ?? pets[0]?.id} pet={(selectedPet ?? pets[0])!} />
       )}
-      <Sitter key={(user?.id ?? "") + selectedPetId} />
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">
@@ -289,7 +291,8 @@ function Home() {
           nextLabel={carouselLabels[1]}
           items={slides.map((x) => (
             <Link
-              key={x.to}
+              key={x.title}
+              search={"privateMode" in x ? { privateMode: true } : {}}
               to={x.to}
               className="flex h-full min-h-[11rem] flex-col gap-3 rounded-3xl border bg-card p-5 shadow-soft"
             >

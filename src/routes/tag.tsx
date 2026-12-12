@@ -30,20 +30,28 @@ const WEB_URL =
       : "");
 
 export const Route = createFileRoute("/tag")({
+  validateSearch: (q: Record<string, unknown>): { privateMode?: boolean } =>
+    q["privateMode"] === true ? { privateMode: true } : {},
   component: TagPage,
 });
 
 function TagPage() {
   const { user, selectedPet, pets } = useApp();
-  return <TagEditor key={(user?.id ?? "") + ":" + (selectedPet ?? pets[0])?.id} />;
+  const { privateMode } = Route.useSearch();
+  return (
+    <TagEditor
+      privateMode={!!privateMode}
+      key={String(privateMode) + (user?.id ?? "") + ":" + (selectedPet ?? pets[0])?.id}
+    />
+  );
 }
-function TagEditor() {
+function TagEditor({ privateMode }: { privateMode: boolean }) {
   const { t, pets, selectedPet, selectPet, owner, settings } = useApp();
   const [note, setNote] = useState("");
   const [showVet, setShowVet] = useState(false);
   const { user } = useApp();
   const l = copyFor(settings.lang);
-  const [hidden, H] = useState(false),
+  const [hidden, H] = useState(privateMode),
     [id, I] = useState("");
   const phone = hidden ? undefined : owner.phone;
   const [qr, setQr] = useState("");
@@ -94,6 +102,22 @@ function TagEditor() {
     };
   }, [url]);
 
+  if (privateMode && (!user || !WEB_URL))
+    return (
+      <>
+        <PageHeading title={t.tagTitle} back="/" />
+        <Link to="/profile">
+          {!user
+            ? t.signIn
+            : l(
+                "Нужен адрес сайта",
+                "Nepieciešama vietnes adrese",
+                "Website URL required",
+                "Adresse du site requise",
+              )}
+        </Link>
+      </>
+    );
   if (!pet) {
     return (
       <>

@@ -687,7 +687,7 @@ const riskCopy: Record<Lang, Record<Risk, [string, string]>> = {
 };
 
 // --- My vet + nearest clinic -----------------------------------------------
-// The user saves their own vet/clinic phone (stored on this device only).
+// New vet contacts are included in the private account backup.
 // "Find nearest clinic" asks for the location only when tapped, looks up
 // veterinary clinics in OpenStreetMap (no API key) and does not store the location.
 const VET_KEY = "kepatina-my-vet";
@@ -904,7 +904,9 @@ function VetFinder({
   petVetPhone?: string | undefined;
 }) {
   const c = vetCopy[lang];
-  const [vet, setVet] = useState<MyVet | null>(null);
+  const {owner,setOwner,user}=useApp();
+  const [legacyVet, setVet] = useState<MyVet | null>(null);
+  const vet=owner.vet ?? (user ? null : legacyVet);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -932,12 +934,7 @@ function VetFinder({
   const save = () => {
     const next: MyVet = { name: name.trim(), phone: phone.trim() };
     if (!cleanPhone(next.phone)) return;
-    try {
-      localStorage.setItem(VET_KEY, JSON.stringify(next));
-    } catch {
-      /* storage unavailable: keep it for this session only */
-    }
-    setVet(next);
+    setOwner({vet:next});
     setEditing(false);
   };
 
