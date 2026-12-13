@@ -1,3 +1,5 @@
+import { formatDate } from "@/lib/health";
+import { localeOf } from "@/lib/locales";
 import { Spending } from "@/components/SmartTools";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -45,7 +47,7 @@ function Expenses() {
     .filter((e) => e.date.startsWith(month) && (!filter || e.petId === filter))
     .sort((a, b) => b.date.localeCompare(a.date));
   const money = (cents: number) =>
-    new Intl.NumberFormat(settings.lang, { style: "currency", currency: "EUR" }).format(
+    new Intl.NumberFormat(localeOf(settings), { style: "currency", currency: "EUR" }).format(
       cents / 100,
     );
   return (
@@ -121,7 +123,8 @@ function Expenses() {
                   {e.note || t.exCategories[expenseCategories.indexOf(e.category)]}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {pets.find((p) => p.id === e.petId)?.name} · {e.date} ·{" "}
+                  {pets.find((p) => p.id === e.petId)?.name} ·{" "}
+                  {formatDate(e.date, localeOf(settings))} ·{" "}
                   {t.exCategories[expenseCategories.indexOf(e.category)]}
                 </p>
                 <p className="mt-2 font-semibold text-primary">{money(e.amountCents)}</p>

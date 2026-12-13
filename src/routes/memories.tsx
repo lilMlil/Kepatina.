@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locales";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -127,12 +128,7 @@ function NewFileTile({ file, onRemove }: { file: File; onRemove: () => void }) {
             className="h-full w-full object-cover"
           />
         ) : (
-          <img
-            src={url}
-            alt={file.name}
-            decoding="async"
-            className="h-full w-full object-cover"
-          />
+          <img src={url} alt={file.name} decoding="async" className="h-full w-full object-cover" />
         ))}
       <button
         type="button"
@@ -177,7 +173,9 @@ function MemorySheet({
     const invalid = incoming.find((file) => !isMemoryFile(file));
     if (invalid) {
       setError(
-        invalid.size > 50 * 1024 * 1024 || invalid.size === 0 ? t.memoryFileLimit : t.memoryFileType,
+        invalid.size > 50 * 1024 * 1024 || invalid.size === 0
+          ? t.memoryFileLimit
+          : t.memoryFileType,
       );
     } else {
       setError("");
@@ -716,7 +714,7 @@ function MemoriesPage() {
   const monthLabel = (key: string) => {
     const date = new Date(`${key}-01T00:00:00`);
     if (Number.isNaN(date.getTime())) return key;
-    const text = date.toLocaleDateString(settings.lang, { month: "long", year: "numeric" });
+    const text = date.toLocaleDateString(localeOf(settings), { month: "long", year: "numeric" });
     return text.charAt(0).toUpperCase() + text.slice(1);
   };
 
@@ -816,7 +814,13 @@ function MemoriesPage() {
     { id: "moments", label: t.memoryTabMoments },
   ];
 
-  const albumCard = (name: string, count: number, cover: MemoryFile | undefined, fav: boolean, onOpen: () => void) => (
+  const albumCard = (
+    name: string,
+    count: number,
+    cover: MemoryFile | undefined,
+    fav: boolean,
+    onOpen: () => void,
+  ) => (
     <button key={name} type="button" onClick={onOpen} className="min-w-0 space-y-1.5 text-left">
       <span className="relative block aspect-square overflow-hidden rounded-3xl border bg-muted">
         {cover ? (
@@ -1044,7 +1048,7 @@ function MemoriesPage() {
                             <div className="min-w-0 flex-1">
                               <p className="font-bold">{entry.title || t.memoryUntitled}</p>
                               <p className="text-xs text-muted-foreground">
-                                {formatDate(entry.date, settings.lang)}
+                                {formatDate(entry.date, localeOf(settings))}
                               </p>
                             </div>
                             <BarIcon
@@ -1075,7 +1079,11 @@ function MemoriesPage() {
                                 <MediaThumb
                                   key={file.id}
                                   file={file}
-                                  overlay={more > 0 && index === shown.length - 1 ? `+${more + 1}` : undefined}
+                                  overlay={
+                                    more > 0 && index === shown.length - 1
+                                      ? `+${more + 1}`
+                                      : undefined
+                                  }
                                   onClick={() => openViewer(entryItems, file.id)}
                                 />
                               ))}

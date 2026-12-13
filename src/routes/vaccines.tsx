@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locales";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Bell, CheckCircle2, Syringe } from "lucide-react";
@@ -163,7 +164,7 @@ function VaccinesPage() {
                           </span>
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {formatDate(r.doneOn ?? r.due, settings.lang)}
+                          {formatDate(r.doneOn ?? r.due, localeOf(settings))}
                         </p>
                       </div>
                       <span

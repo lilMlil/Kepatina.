@@ -28,7 +28,7 @@ import { fileToAvatar } from "@/lib/image";
 import { petAge, type Species } from "@/lib/reminders";
 import type { Dict } from "@/lib/i18n";
 import { DateField } from "@/components/pickers";
-import { accountCopy } from "@/lib/account-i18n";
+import { accountFor } from "@/lib/account-i18n";
 
 function ageText(t: Dict, birthDate?: string) {
   const a = petAge(birthDate);
@@ -58,7 +58,7 @@ function PetsPage() {
     setPetShared,
     settings,
   } = useApp();
-  const c = accountCopy[settings.lang];
+  const c = accountFor(settings);
   const canManagePet = (petId: string) => {
     const sharedBy = family?.sharedPetOwners[petId];
     return !sharedBy || sharedBy === user?.id || family?.ownerId === user?.id;

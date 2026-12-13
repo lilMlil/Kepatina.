@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locales";
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Capacitor, registerPlugin } from "@capacitor/core";
@@ -49,7 +50,7 @@ export function Journal({ pet }: { pet: Pet }) {
           " " +
           previous.actor +
           " " +
-          new Date(previous.at).toLocaleTimeString(settings.lang),
+          new Date(previous.at).toLocaleTimeString(localeOf(settings)),
       )
     )
       return;
@@ -169,7 +170,7 @@ export function Journal({ pet }: { pet: Pet }) {
       <ol className="max-h-80 overflow-y-auto">
         {pet.journal?.map((e, i) => (
           <li className="border-t py-2" key={i}>
-            {new Date(e.at).toLocaleString(settings.lang)} · {e.actor || "—"}
+            {new Date(e.at).toLocaleString(localeOf(settings))} · {e.actor || "—"}
             <br />
             <strong>{labels[e.action]}</strong> {e.detail}
           </li>

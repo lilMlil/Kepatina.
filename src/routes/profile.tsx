@@ -1,3 +1,5 @@
+import { navigationFor } from "@/lib/translations";
+import { localeOf } from "@/lib/locales";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
@@ -27,7 +29,7 @@ import {
 import { FAMILY_MAX_MEMBERS, useApp, type JoinError } from "@/lib/store";
 import { supabase } from "@/integrations/supabase/client";
 import { authRedirectUrl, shareText } from "@/lib/native/platform";
-import { accountCopy } from "@/lib/account-i18n";
+import { accountFor } from "@/lib/account-i18n";
 import { privacyDocs } from "@/lib/privacy-i18n";
 
 export const Route = createFileRoute("/profile")({
@@ -37,7 +39,7 @@ export const Route = createFileRoute("/profile")({
 function ProfilePage() {
   const { t, owner, setOwner, user, signOut, pets, settings, family, deleteAccount, recovery } =
     useApp();
-  const c = accountCopy[settings.lang];
+  const c = accountFor(settings);
   const { ask, dialog } = useConfirm();
   const ownsSharedFamily = !!family && family.ownerId === user?.id && family.members.length > 1;
   return (
@@ -144,7 +146,7 @@ function PasswordField({
   autoComplete: string;
 }) {
   const { settings } = useApp();
-  const c = accountCopy[settings.lang];
+  const c = accountFor(settings);
   const id = useId();
   const [show, setShow] = useState(false);
   return (
@@ -180,7 +182,7 @@ function PasswordField({
 /** Shown after the password-reset link from the e-mail was opened. */
 function NewPasswordCard() {
   const { settings, clearRecovery } = useApp();
-  const c = accountCopy[settings.lang];
+  const c = accountFor(settings);
   const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
   const save = async (e: React.FormEvent) => {
@@ -214,7 +216,7 @@ function NewPasswordCard() {
 
 function AuthForm() {
   const { t, settings } = useApp();
-  const c = accountCopy[settings.lang];
+  const c = accountFor(settings);
   const [mode, setMode] = useState<"in" | "up">("up");
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
@@ -295,9 +297,9 @@ function AuthForm() {
       )}
       <p className="text-xs text-muted-foreground">{t.localOnly}</p>
       <p className="text-xs text-muted-foreground">
-        {privacyDocs[settings.lang].agree}{" "}
+        {navigationFor(localeOf(settings))?.agree ?? privacyDocs[settings.lang].agree}{" "}
         <Link to="/privacy" className="font-bold text-primary underline">
-          {privacyDocs[settings.lang].linkLabel}
+          {navigationFor(localeOf(settings))?.privacy ?? privacyDocs[settings.lang].linkLabel}
         </Link>
       </p>
     </form>

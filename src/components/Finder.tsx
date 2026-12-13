@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { copyFor } from "@/lib/smart";
+import { finderCopy } from "@/lib/finder-copy";
 import { useApp } from "@/lib/store";
 import { box } from "./SmartTools";
-import type { Lang } from "@/lib/i18n";
+import { localeOf, type Locale } from "@/lib/locales";
 import type { Pet } from "@/lib/reminders";
 
 type Tag = {
@@ -15,7 +15,7 @@ type Tag = {
 };
 export function PrivateTag({ pet, change }: { pet: Pet; change: (id: string) => void }) {
   const { settings, user } = useApp(),
-    l = copyFor(settings.lang);
+    l = finderCopy(localeOf(settings));
   const [tag, set] = useState<Tag | null>(null),
     [busy, B] = useState(false),
     [error, E] = useState(false);
@@ -83,12 +83,12 @@ export function PrivateTag({ pet, change }: { pet: Pet; change: (id: string) => 
           {tag.scanned && (
             <p>
               {l("Последнее открытие", "Pēdējā skatīšana", "Last opened", "Dernière ouverture")} ·{" "}
-              {new Date(tag.scanned).toLocaleString(settings.lang)}
+              {new Date(tag.scanned).toLocaleString(localeOf(settings))}
             </p>
           )}
           {tag.reports.map((r) => (
             <p className="break-words border-t" key={r.at}>
-              {new Date(r.at).toLocaleString(settings.lang)} · {r.text}
+              {new Date(r.at).toLocaleString(localeOf(settings))} · {r.text}
             </p>
           ))}
           <button disabled={busy} onClick={() => run("clear")}>
@@ -107,8 +107,8 @@ export function PrivateTag({ pet, change }: { pet: Pet; change: (id: string) => 
     </div>
   );
 }
-export function Finder({ token, lang }: { token: string; lang: Lang }) {
-  const l = copyFor(lang);
+export function Finder({ token, lang }: { token: string; lang: Locale }) {
+  const l = finderCopy(lang);
   const [pet, set] = useState<Pick<Tag, "pet" | "lost"> | null>(null),
     [text, T] = useState(""),
     [status, S] = useState("…");

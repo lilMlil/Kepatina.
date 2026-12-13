@@ -1,3 +1,5 @@
+import { formatDate } from "@/lib/health";
+import { navigationFor } from "@/lib/translations";
 import { cardLabels, localeOf } from "@/lib/locales";
 import { UserRound } from "lucide-react";
 import { Journal } from "@/components/Journal";
@@ -47,20 +49,28 @@ function Home() {
   } = useApp();
   const season = seasonFor();
   const seasonalTip = tipsFor(season, selectedPet?.species)[0];
-  const checklistText = {
-    lv: ["Jaunā mīluļa kontrolsaraksts", "Ko sagatavot pirms mājās, pirmajā nedēļā un mēnesī"],
-    en: ["New pet checklist", "What to prepare before, in week one and month one"],
-    ru: ["Чек-лист для нового питомца", "Что подготовить до, в первую неделю и месяц"],
-    fr: ["Check-list du nouvel animal", "À préparer avant, la première semaine et le premier mois"],
-  }[settings.lang];
-  const carouselLabels = (
-    {
-      lv: ["Iepriekšējais bloks", "Nākamais bloks"],
-      en: ["Previous card", "Next card"],
-      ru: ["Предыдущая карточка", "Следующая карточка"],
-      fr: ["Carte précédente", "Carte suivante"],
-    } as const
-  )[settings.lang];
+  const nav = navigationFor(localeOf(settings));
+  const checklistText = nav
+    ? [nav.checklist, nav.prepare]
+    : {
+        lv: ["Jaunā mīluļa kontrolsaraksts", "Ko sagatavot pirms mājās, pirmajā nedēļā un mēnesī"],
+        en: ["New pet checklist", "What to prepare before, in week one and month one"],
+        ru: ["Чек-лист для нового питомца", "Что подготовить до, в первую неделю и месяц"],
+        fr: [
+          "Check-list du nouvel animal",
+          "À préparer avant, la première semaine et le premier mois",
+        ],
+      }[settings.lang];
+  const carouselLabels: readonly [string, string] = nav
+    ? [nav.previous, nav.next]
+    : (
+        {
+          lv: ["Iepriekšējais bloks", "Nākamais bloks"],
+          en: ["Previous card", "Next card"],
+          ru: ["Предыдущая карточка", "Следующая карточка"],
+          fr: ["Carte précédente", "Carte suivante"],
+        } as const
+      )[settings.lang];
   const labels = cardLabels(localeOf(settings));
   const slides = [
     { to: "/sitter", icon: UserRound, title: labels[0], text: labels[3] },
@@ -154,7 +164,8 @@ function Home() {
               {t.exCategories[expenseCategories.indexOf(latestExpense.category)]}
             </span>
             <span className="mt-auto block text-sm font-bold text-primary">
-              {money(latestExpense.amountCents)} · {latestExpense.date}
+              {money(latestExpense.amountCents)} ·{" "}
+              {formatDate(latestExpense.date, localeOf(settings))}
             </span>
           </Link>,
         ]

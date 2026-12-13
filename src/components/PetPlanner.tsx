@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locales";
 import { Barcode } from "@/components/SmartTools";
 import { Carousel } from "./Carousel";
 import { CareTransfer } from "./CareTransfer";
@@ -138,7 +139,7 @@ function StockPanel({ pet, today }: { pet: Pet; today: string }) {
       />
       {info && (
         <p>
-          {l[5]} {new Date(info.empty + "T12:00").toLocaleDateString(settings.lang)}
+          {l[5]} {new Date(info.empty + "T12:00").toLocaleDateString(localeOf(settings))}
         </p>
       )}
       <form

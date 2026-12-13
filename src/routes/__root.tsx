@@ -13,23 +13,23 @@ import { AppProvider } from "@/lib/store";
 import { AppShell } from "@/components/AppShell";
 import { Splash } from "@/components/Splash";
 import { Toaster } from "@/components/ui/sonner";
-import { dicts, type Lang } from "@/lib/i18n";
+import { localeOf, translated, type Locale } from "@/lib/locales";
 import { PrimaryButton } from "@/components/kit";
 import { supabaseConfigured } from "@/integrations/supabase/client";
 
 // Root fallbacks can render without AppProvider; restore only their saved language.
 function useFallbackCopy() {
-  const [lang, setLang] = useState<Lang>("lv");
+  const [lang, setLang] = useState<Locale>("lv");
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("kepatina/settings-v1") ?? "{}");
       if (saved.lang === "lv" || saved.lang === "en" || saved.lang === "ru" || saved.lang === "fr")
-        setLang(saved.lang);
+        setLang(localeOf(saved));
     } catch {
       // Keep Latvian when saved settings cannot be read.
     }
   }, []);
-  return dicts[lang];
+  return translated(lang);
 }
 
 function NotFoundComponent() {

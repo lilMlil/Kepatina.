@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locales";
 import { Report } from "@/components/SmartTools";
 import { ScanDocument } from "@/components/ScanDocument";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -513,17 +514,17 @@ function DocumentsPage() {
         .map((visit) => ({
           kind: "visit" as const,
           id: visit.id,
-          label: `${formatDate(visit.date, settings.lang)} · ${visit.reason}`,
+          label: `${formatDate(visit.date, localeOf(settings))} · ${visit.reason}`,
         })),
       ...vaccines
         .filter((vaccine) => vaccine.petId === petId)
         .map((vaccine) => ({
           kind: "vaccine" as const,
           id: vaccine.id,
-          label: `${formatDate(vaccine.date, settings.lang)} · ${vaccine.name}`,
+          label: `${formatDate(vaccine.date, localeOf(settings))} · ${vaccine.name}`,
         })),
-    ].sort((a, b) => a.label.localeCompare(b.label, settings.lang));
-  }, [petId, visits, vaccines, settings.lang]);
+    ].sort((a, b) => a.label.localeCompare(b.label, localeOf(settings)));
+  }, [petId, visits, vaccines, settings]);
 
   const all = useMemo(
     () => (petId ? sortMemories(documents.filter((document) => document.petId === petId)) : []),
@@ -684,7 +685,8 @@ function DocumentsPage() {
                           {entry.title}
                         </span>
                         <span className="block text-xs text-muted-foreground">
-                          {categoryLabel(entry.category)} · {formatDate(entry.date, settings.lang)}
+                          {categoryLabel(entry.category)} ·{" "}
+                          {formatDate(entry.date, localeOf(settings))}
                         </span>
                         <span className="block text-xs text-muted-foreground">
                           {ext ? `${ext} · ` : ""}

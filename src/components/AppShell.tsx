@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { useApp } from "@/lib/store";
 import { Avatar } from "./kit";
 import { InstallHint } from "./InstallHint";
-import { accountCopy } from "@/lib/account-i18n";
+import { accountFor } from "@/lib/account-i18n";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t, owner, online, recovery, user, settings } = useApp();
@@ -22,7 +22,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="mx-auto flex min-h-screen max-w-md flex-col bg-background">
       <header className="sticky top-0 z-30 flex items-center justify-between bg-background/90 px-5 py-3 backdrop-blur">
         <Link to="/" className="flex items-center gap-2">
-          <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" width={36} height={36} className="h-9 w-9 rounded-xl" />
+          <img
+            src={`${import.meta.env.BASE_URL}icon-192.png`}
+            alt=""
+            width={36}
+            height={36}
+            className="h-9 w-9 rounded-xl"
+          />
           <span className="font-display text-2xl font-semibold text-primary">{t.appName}</span>
         </Link>
         <div className="flex items-center gap-2">
@@ -52,7 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           to="/profile"
           className="mx-5 mb-2 rounded-2xl bg-primary px-4 py-2 text-center text-sm font-bold text-primary-foreground"
         >
-          {accountCopy[settings.lang].banner}
+          {accountFor(settings).banner}
         </Link>
       )}
       <main className="flex-1 space-y-5 px-5 pb-44 pt-2">{children}</main>

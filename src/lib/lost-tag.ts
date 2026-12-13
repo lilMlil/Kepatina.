@@ -1,4 +1,4 @@
-import type { Lang } from "./i18n";
+import { languages, type Locale } from "./locales";
 
 /** Everything a finder sees. Stored inside the QR link itself — no server needed. */
 export interface TagData {
@@ -9,7 +9,7 @@ export interface TagData {
   p?: string | undefined; // owner phone
   v?: string | undefined; // vet phone
   m?: string | undefined; // note (allergies, reward…)
-  l?: Lang | undefined;
+  l?: Locale | undefined;
 }
 
 function b64urlEncode(s: string): string {
@@ -45,7 +45,7 @@ export function decodeTag(s: string | undefined | null): TagData | null {
       Object.values(d).some((v) => typeof v !== "string")
     )
       return null;
-    if (d.l !== undefined && !["lv", "en", "ru", "fr"].includes(d.l)) return null;
+    if (d.l !== undefined && !Object.hasOwn(languages, d.l)) return null;
     return d;
   } catch {
     return null;

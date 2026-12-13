@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locales";
 import { deleteLocalFiles } from "@/lib/media";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
@@ -278,7 +279,7 @@ function WeightTab({ pet }: { pet: Pet }) {
   const [err, setErr] = useState("");
   const grams = usesGrams(pet.species);
   const unit = grams ? t.hUnitG : t.hUnitKg;
-  const locale = settings.lang;
+  const locale = localeOf(settings);
 
   const entries = useMemo(
     () => sortByDateAsc(weights.filter((w) => w.petId === pet.id)),
@@ -480,7 +481,7 @@ function VaccinesTab({ pet }: { pet: Pet }) {
   const [note, setNote] = useState("");
   const [remind, setRemind] = useState(true);
   const [err, setErr] = useState("");
-  const locale = settings.lang;
+  const locale = localeOf(settings);
 
   const mine = vaccines.filter((v) => v.petId === pet.id);
   const list = sortByDateDesc(mine);
@@ -668,7 +669,7 @@ function VisitsTab({ pet }: { pet: Pet }) {
   const [clinic, setClinic] = useState("");
   const [notes, setNotes] = useState("");
   const [err, setErr] = useState("");
-  const locale = settings.lang;
+  const locale = localeOf(settings);
   const list = sortByDateDesc(visits.filter((v) => v.petId === pet.id));
 
   const submit = () => {
@@ -943,7 +944,7 @@ function ExportCard({ pet }: { pet: Pet }) {
         vaccines,
         visits,
         documents,
-        settings.lang,
+        localeOf(settings),
       );
       const pdf = await createReportPdf(blocks, {
         title,

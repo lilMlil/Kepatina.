@@ -1,5 +1,5 @@
 import { PrivateTag } from "@/components/Finder";
-import { copyFor } from "@/lib/smart";
+import { finderCopy } from "@/lib/finder-copy";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -17,7 +17,7 @@ import {
 } from "@/components/kit";
 import { speciesLabel, useApp } from "@/lib/store";
 import { encodeTag } from "@/lib/lost-tag";
-import { tagMedsDicts } from "@/lib/tagmeds-i18n";
+import { localeOf } from "@/lib/locales";
 import { assemblePdf, deliverPdf, printReport, safeFileName } from "@/lib/print";
 import { isNative } from "@/lib/native/platform";
 
@@ -50,7 +50,7 @@ function TagEditor({ privateMode }: { privateMode: boolean }) {
   const [note, setNote] = useState("");
   const [showVet, setShowVet] = useState(false);
   const { user } = useApp();
-  const l = copyFor(settings.lang);
+  const l = finderCopy(localeOf(settings));
   const [hidden, H] = useState(privateMode),
     [id, I] = useState("");
   const phone = hidden ? undefined : owner.phone;
@@ -63,7 +63,6 @@ function TagEditor({ privateMode }: { privateMode: boolean }) {
   const url = useMemo(() => {
     if (!pet) return "";
     if (hidden) return id ? WEB_URL + "/#/found?d=private-" + id : "";
-    const f = tagMedsDicts[settings.lang];
     if (WEB_URL) {
       const d = encodeTag({
         n: pet.name,
@@ -73,20 +72,20 @@ function TagEditor({ privateMode }: { privateMode: boolean }) {
         p: owner.phone,
         v: showVet ? pet.vetPhone : undefined,
         m: note,
-        l: settings.lang,
+        l: localeOf(settings),
       });
       return `${WEB_URL}/#/found?d=${d}`;
     }
     return [
       `🐾 ${pet.name}${[speciesLabel(t, pet.species), pet.color].filter(Boolean).length ? ` (${[speciesLabel(t, pet.species), pet.color].filter(Boolean).join(", ")})` : ""}`,
-      f.foundLost,
+      t.foundLost,
       [owner.name, owner.phone].filter(Boolean).join(": "),
       showVet && pet.vetPhone ? `${t.medVet}: ${pet.vetPhone}` : "",
       note.trim(),
     ]
       .filter(Boolean)
       .join("\n");
-  }, [pet, owner, showVet, note, settings.lang, t, hidden, id]);
+  }, [pet, owner, showVet, note, settings, t, hidden, id]);
 
   useEffect(() => {
     let current = true;

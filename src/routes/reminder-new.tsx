@@ -1,3 +1,5 @@
+import { navigationFor } from "@/lib/translations";
+import { localeOf } from "@/lib/locales";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -26,7 +28,7 @@ function NewReminder() {
   const cats = [t.catVaccine, t.catDeworm, t.catNails, t.catOther];
   const reps = [
     { l: t.once, d: null },
-    { l: repeatDailyLabel[settings.lang], d: 1 },
+    { l: navigationFor(localeOf(settings))?.daily ?? repeatDailyLabel[settings.lang], d: 1 },
     { l: t.rep30, d: 30 },
     { l: t.rep90, d: 90 },
     { l: t.rep180, d: 180 },

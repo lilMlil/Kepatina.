@@ -14,7 +14,7 @@ import {
 import type { User } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { supabase, supabaseConfigured } from "@/integrations/supabase/client";
-import { dicts, type Dict, type Lang } from "./i18n";
+import type { Dict, Lang } from "./i18n";
 import {
   latestWeight,
   removeHealthFor,
@@ -29,7 +29,7 @@ import {
   syncNativeSchedule,
 } from "./native/notifications";
 import { applyStatusBarTheme, isNative, RECOVERY_EVENT, RECOVERY_KEY } from "./native/platform";
-import { accountCopy } from "./account-i18n";
+import { accountFor } from "./account-i18n";
 import type { MedCourse } from "./meds";
 import type { Expense } from "./expenses";
 import {
@@ -47,11 +47,7 @@ import {
 import { deleteLocalFiles, listLocalFiles, restoreLocalFiles, type StoredFile } from "./media";
 import type { DocumentEntry, MemoryEntry } from "./memories";
 import { emptyState, partitionPetState, type Owner, type SavedState } from "./family-state";
-import {
-  hasBackupContent,
-  readBackupArchive,
-  validateLegacyState,
-} from "./backup-archive";
+import { hasBackupContent, readBackupArchive, validateLegacyState } from "./backup-archive";
 import {
   dueForNotification,
   nextDueDate,
@@ -210,6 +206,8 @@ const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SavedState>(emptyState);
   const [settings, setSettings] = useState<Settings>({ theme: "light", lang: "lv" });
+  const t = useMemo(() => translated(localeOf(settings)), [settings]);
+
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [notif, setNotif] = useState<NotifState>("default");
@@ -293,7 +291,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // The phone's storage is full: tell the person once, so that nothing is lost silently.
       if (!storageWarned.current) {
         storageWarned.current = true;
-        toast.error(accountCopy[settings.lang].storageFull);
+        toast.error(accountFor(settings).storageFull);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -435,7 +433,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!loaded) {
       if (familyRef.current || readBase(uid).family) {
         dropFamily(uid);
-        toast.info(dicts[settings.lang].famGone);
+        toast.info(t.famGone);
       }
       return;
     }
@@ -708,8 +706,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     running.current = true;
     const started = epoch.current;
-    const alive = () =>
-      started === epoch.current && !paused.current && userRef.current?.id === uid;
+    const alive = () => started === epoch.current && !paused.current && userRef.current?.id === uid;
     try {
       const previous = localStorage.getItem(SYNCED_KEY);
       if (previous && previous !== uid) {
@@ -733,7 +730,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       console.error("[sync] failed, will try again", error);
       if (!syncWarned.current) {
         syncWarned.current = true;
-        toast.error(dicts[settings.lang].cloudSyncFail);
+        toast.error(t.cloudSyncFail);
       }
     } finally {
       running.current = false;
@@ -880,15 +877,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
         details: error.details,
         hint: error.hint,
       });
-      toast.error(error.message || dicts[settings.lang].famError);
+      toast.error(t.famError);
       return;
     }
     // If the creator leaves, the database hands the family over to the next member.
     dropFamily(user.id);
     paused.current = false;
-    toast.success(dicts[settings.lang].famLeft);
+    toast.success(t.famLeft);
     // Keep privately owned pets and data, but do not copy other members' shared bundles.
-  }, [user, family, settings.lang]);
+  }, [user, family, t]);
 
   const removeMember = useCallback(
     async (userId: string) => {
@@ -901,14 +898,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         .select("user_id");
       if (error) {
         console.error("[family] remove member failed", error);
-        toast.error(error.message || dicts[settings.lang].famError);
+        toast.error(t.famError);
       } else if (!data || data.length === 0) {
         console.error("[family] remove member returned no deleted row", { userId });
-        toast.error(dicts[settings.lang].famError);
-      } else toast.success(dicts[settings.lang].famMemberRemoved);
+        toast.error(t.famError);
+      } else toast.success(t.famMemberRemoved);
       await refreshFamily();
     },
-    [family, refreshFamily, settings.lang],
+    [family, refreshFamily, t],
   );
 
   const regenerateCode = useCallback(async (): Promise<boolean> => {
@@ -1005,11 +1002,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const t = useMemo(
-    () => ({ ...dicts[settings.lang], ...translated(localeOf(settings)) }),
-    [settings],
-  );
-
   // Native: schedule every upcoming reminder / medication dose on the phone itself,
   // so notifications arrive even when the app is closed.
   useEffect(() => {
@@ -1105,7 +1097,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         await deleteLocalFiles(files);
       } catch {
-        toast.error(dicts[settings.lang].memoryDeleteError);
+        toast.error(t.memoryDeleteError);
         return;
       }
       setState((s) => {
@@ -1130,7 +1122,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return { ...current, sharedPetOwners };
       });
     },
-    [settings.lang],
+    [t],
   );
 
   const removeMemory = useCallback(
@@ -1140,13 +1132,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         await deleteLocalFiles(memory.files);
       } catch {
-        toast.error(dicts[settings.lang].memoryDeleteError);
+        toast.error(t.memoryDeleteError);
         return false;
       }
       setState((s) => ({ ...s, memories: s.memories.filter((entry) => entry.id !== id) }));
       return true;
     },
-    [settings.lang],
+    [t],
   );
 
   const removeDocument = useCallback(
@@ -1156,7 +1148,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         await deleteLocalFiles([document.file]);
       } catch {
-        toast.error(dicts[settings.lang].documentsDeleteError);
+        toast.error(t.documentsDeleteError);
         return false;
       }
       setState((s) => ({
@@ -1165,7 +1157,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }));
       return true;
     },
-    [settings.lang],
+    [t],
   );
 
   useEffect(() => {

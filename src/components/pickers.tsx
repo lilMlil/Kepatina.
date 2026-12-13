@@ -1,9 +1,10 @@
+import { localeOf } from "@/lib/locales";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/lib/store";
-import type { Lang } from "@/lib/i18n";
+import type { Locale } from "@/lib/locales";
 
 /**
  * Date / month / time pickers drawn by the app itself, so every label, month name and
@@ -11,9 +12,65 @@ import type { Lang } from "@/lib/i18n";
  */
 
 const copy: Record<
-  Lang,
+  Exclude<Locale, `en-${string}`>,
   { set: string; cancel: string; today: string; pick: string; hour: string; minute: string }
 > = {
+  de: {
+    set: "Fertig",
+    cancel: "Abbrechen",
+    today: "Heute",
+    pick: "Auswählen",
+    hour: "Stunden",
+    minute: "Minuten",
+  },
+  nl: {
+    set: "Klaar",
+    cancel: "Annuleren",
+    today: "Vandaag",
+    pick: "Kiezen",
+    hour: "Uren",
+    minute: "Minuten",
+  },
+  pl: {
+    set: "Gotowe",
+    cancel: "Anuluj",
+    today: "Dzisiaj",
+    pick: "Wybierz",
+    hour: "Godziny",
+    minute: "Minuty",
+  },
+  fi: {
+    set: "Valmis",
+    cancel: "Peruuta",
+    today: "Tänään",
+    pick: "Valitse",
+    hour: "Tunnit",
+    minute: "Minuutit",
+  },
+  sv: {
+    set: "Klar",
+    cancel: "Avbryt",
+    today: "I dag",
+    pick: "Välj",
+    hour: "Timmar",
+    minute: "Minuter",
+  },
+  lt: {
+    set: "Atlikta",
+    cancel: "Atšaukti",
+    today: "Šiandien",
+    pick: "Pasirinkti",
+    hour: "Valandos",
+    minute: "Minutės",
+  },
+  et: {
+    set: "Valmis",
+    cancel: "Loobu",
+    today: "Täna",
+    pick: "Vali",
+    hour: "Tunnid",
+    minute: "Minutid",
+  },
   lv: {
     set: "Gatavs",
     cancel: "Atcelt",
@@ -48,6 +105,9 @@ const copy: Record<
   },
 };
 
+function pickerCopy(code: Locale) {
+  return copy[code === "en-US" || code === "en-GB" || code === "en-CA" ? "en" : code];
+}
 const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const pad = (n: number) => String(n).padStart(2, "0");
 const iso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
@@ -58,12 +118,12 @@ function parseISO(v: string | undefined | null): { y: number; m: number; d: numb
   return { y: +r[1], m: +r[2] - 1, d: r[3] ? +r[3] : 1 };
 }
 
-function monthNames(lang: Lang, style: "long" | "short" = "long") {
+function monthNames(lang: Locale, style: "long" | "short" = "long") {
   const f = new Intl.DateTimeFormat(lang, { month: style });
   return Array.from({ length: 12 }, (_, i) => cap(f.format(new Date(2021, i, 15))));
 }
 
-function weekdayNames(lang: Lang) {
+function weekdayNames(lang: Locale) {
   // Monday-first
   const f = new Intl.DateTimeFormat(lang, { weekday: "short" });
   return Array.from({ length: 7 }, (_, i) => cap(f.format(new Date(2021, 0, 4 + i))));
@@ -121,7 +181,7 @@ function Sheet({
   extra?: React.ReactNode;
 }) {
   const { settings } = useApp();
-  const c = copy[settings.lang];
+  const c = pickerCopy(localeOf(settings));
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -136,7 +196,7 @@ function Sheet({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        lang={settings.lang}
+        lang={localeOf(settings)}
         className="max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-3xl bg-card p-4 text-foreground shadow-soft"
         onClick={(e) => e.stopPropagation()}
       >
@@ -189,7 +249,7 @@ function MonthGrid({
   onMonth: (m: number) => void;
 }) {
   const { settings } = useApp();
-  const names = useMemo(() => monthNames(settings.lang, "short"), [settings.lang]);
+  const names = useMemo(() => monthNames(localeOf(settings), "short"), [settings]);
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
@@ -203,12 +263,7 @@ function MonthGrid({
       </div>
       <div className="grid grid-cols-3 gap-2">
         {names.map((n, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => onMonth(i)}
-            className={cellCls(month === i)}
-          >
+          <button key={i} type="button" onClick={() => onMonth(i)} className={cellCls(month === i)}>
             {n}
           </button>
         ))}
@@ -230,14 +285,14 @@ export function MonthField({
   className?: string;
 }) {
   const { settings } = useApp();
-  const c = copy[settings.lang];
+  const c = pickerCopy(localeOf(settings));
   const cur = parseISO(value);
   const now = new Date();
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(cur?.y ?? now.getFullYear());
   const text = cur
     ? cap(
-        new Intl.DateTimeFormat(settings.lang, { month: "long", year: "numeric" }).format(
+        new Intl.DateTimeFormat(localeOf(settings), { month: "long", year: "numeric" }).format(
           new Date(cur.y, cur.m, 1),
         ),
       )
@@ -291,8 +346,8 @@ export function DateField({
   className?: string;
 }) {
   const { settings } = useApp();
-  const lang = settings.lang;
-  const c = copy[lang];
+  const lang = localeOf(settings);
+  const c = pickerCopy(lang);
   const cur = parseISO(value);
   const now = new Date();
   const [open, setOpen] = useState(false);
@@ -442,7 +497,7 @@ export function TimeField({
   ariaLabel?: string;
 }) {
   const { settings } = useApp();
-  const c = copy[settings.lang];
+  const c = pickerCopy(localeOf(settings));
   const m = /^(\d{1,2}):(\d{2})/.exec(value ?? "");
   const hour = Number(m?.[1] ?? 8);
   const minute = Number(m?.[2] ?? 0);
@@ -489,7 +544,12 @@ export function TimeField({
           <p className="mb-1 mt-3 text-xs font-bold text-muted-foreground">{c.minute}</p>
           <div className="grid grid-cols-6 gap-1.5">
             {Array.from({ length: 12 }, (_, i) => i * 5).map((v) => (
-              <button key={v} type="button" onClick={() => setMin(v)} className={cellCls(min === v)}>
+              <button
+                key={v}
+                type="button"
+                onClick={() => setMin(v)}
+                className={cellCls(min === v)}
+              >
                 {pad(v)}
               </button>
             ))}

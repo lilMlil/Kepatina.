@@ -1,3 +1,4 @@
+import { navigationFor } from "@/lib/translations";
 import { languages, type Locale, localeOf } from "@/lib/locales";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef } from "react";
@@ -14,7 +15,7 @@ import {
   Upload,
 } from "lucide-react";
 import { Card, GhostButton, PageHeading, PrimaryButton, useConfirm } from "@/components/kit";
-import { accountCopy } from "@/lib/account-i18n";
+import { accountFor } from "@/lib/account-i18n";
 import { isNative } from "@/lib/native/platform";
 import { privacyDocs } from "@/lib/privacy-i18n";
 import { useApp } from "@/lib/store";
@@ -52,7 +53,7 @@ function LanguageCarousel() {
   const codes = Object.keys(languages) as Locale[];
   const current = localeOf(settings);
   const index = Math.max(0, codes.indexOf(current));
-  const at = (shift: number) => codes[(index + shift + codes.length) % codes.length];
+  const at = (shift: number) => codes[(index + shift + codes.length) % codes.length] ?? current;
   const touchX = useRef<number | null>(null);
   const arrow =
     "flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border bg-card text-primary hover:bg-secondary";
@@ -62,10 +63,10 @@ function LanguageCarousel() {
       <div
         className="flex items-center gap-3"
         onTouchStart={(e) => {
-          touchX.current = e.touches[0].clientX;
+          touchX.current = e.touches[0]?.clientX ?? null;
         }}
         onTouchEnd={(e) => {
-          if (touchX.current === null) return;
+          if (touchX.current === null || !e.changedTouches[0]) return;
           const dx = e.changedTouches[0].clientX - touchX.current;
           touchX.current = null;
           if (Math.abs(dx) > 40) setLang(at(dx < 0 ? 1 : -1));
@@ -121,16 +122,9 @@ function LanguageCarousel() {
 }
 
 function SettingsPage() {
-  const {
-    t,
-    settings,
-    setTheme,
-    notif,
-    enableNotifications,
-    exportBackup,
-    restoreBackup,
-  } = useApp();
-  const c = accountCopy[settings.lang];
+  const { t, settings, setTheme, notif, enableNotifications, exportBackup, restoreBackup } =
+    useApp();
+  const c = accountFor(settings);
   const { ask, dialog } = useConfirm();
   const fileRef = useRef<HTMLInputElement>(null);
   const pendingRaw = useRef("");
@@ -244,7 +238,8 @@ function SettingsPage() {
         to="/privacy"
         className="flex items-center gap-2 rounded-3xl border bg-card p-4 font-bold shadow-soft"
       >
-        <ShieldCheck className="h-5 w-5 text-primary" /> {privacyDocs[settings.lang].linkLabel}
+        <ShieldCheck className="h-5 w-5 text-primary" />{" "}
+        {navigationFor(localeOf(settings))?.privacy ?? privacyDocs[settings.lang].linkLabel}
       </Link>
       {dialog}
     </>

@@ -1,4 +1,4 @@
-import type { Lang } from "./i18n";
+import { dicts, type Lang } from "./i18n";
 import { overlays } from "./translations";
 export const languages = {
   lv: "Latviešu",
@@ -95,5 +95,5 @@ export function cardLabels(code: Locale) {
   return cards[code as keyof typeof cards] ?? cards.en;
 }
 export function translated(code: Locale) {
-  return overlays[code] ?? {};
+  return overlays[code] ?? dicts[baseLanguage(code)];
 }

@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locales";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode, type TouchList } from "react";
 import { createPortal } from "react-dom";
@@ -1064,7 +1065,7 @@ function FamilyChatPage() {
       nicknames[member.userId] || member.email || member.userId.slice(0, 8),
     ]),
   );
-  const dateLocale = { lv: "lv-LV", en: "en", ru: "ru-RU", fr: "fr-FR" }[settings.lang];
+  const dateLocale = localeOf(settings);
   const voiceActionLabel = recording ? t.famChatStop : t.famChatVoice;
   const menuMessage = menuId ? messages.find((message) => message.id === menuId) : undefined;
   const confirmMessage = confirmId

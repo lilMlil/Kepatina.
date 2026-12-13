@@ -1,3 +1,5 @@
+import { navigationFor } from "@/lib/translations";
+import { localeOf } from "@/lib/locales";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bell, BellOff, BellRing, Check, Plus, Trash2 } from "lucide-react";
 import { Avatar, Card, PageHeading, PrimaryButton, useConfirm } from "@/components/kit";
@@ -9,7 +11,8 @@ export const Route = createFileRoute("/reminders")({
 });
 
 function RemindersPage() {
-  const { t, settings, reminders, pets, notif, enableNotifications, removeReminder, markDone } = useApp();
+  const { t, settings, reminders, pets, notif, enableNotifications, removeReminder, markDone } =
+    useApp();
   const { ask, dialog } = useConfirm();
   const now = Date.now();
   const sorted = [...reminders].sort((a, b) => a.dueAt.localeCompare(b.dueAt));
@@ -28,7 +31,7 @@ function RemindersPage() {
               {pet?.name} · {r.category}
             </p>
             <p className="mt-1 text-sm font-bold text-primary">
-              {new Date(r.dueAt).toLocaleString(settings.lang, {
+              {new Date(r.dueAt).toLocaleString(localeOf(settings), {
                 dateStyle: "medium",
                 timeStyle: "short",
               })}
@@ -36,7 +39,7 @@ function RemindersPage() {
             {r.repeatDays && (
               <p className="text-xs text-muted-foreground">
                 {r.repeatDays === 1
-                  ? repeatDailyLabel[settings.lang]
+                  ? (navigationFor(localeOf(settings))?.daily ?? repeatDailyLabel[settings.lang])
                   : `${t.repeatEvery} ${r.repeatDays} ${t.days}`}
               </p>
             )}

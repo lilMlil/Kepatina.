@@ -4,7 +4,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MessageSquare, PawPrint, Phone, Stethoscope } from "lucide-react";
 import { decodeTag } from "@/lib/lost-tag";
 import { telHref } from "@/lib/passport";
-import { tagMedsDicts } from "@/lib/tagmeds-i18n";
+import { languages, translated, localeOf, type Locale } from "@/lib/locales";
+import { finderCopy } from "@/lib/finder-copy";
 import { useApp } from "@/lib/store";
 
 export const Route = createFileRoute("/found")({
@@ -16,13 +17,13 @@ function FoundPage() {
   const { d } = Route.useSearch();
   const { settings } = useApp();
   const tag = decodeTag(d);
-  const [lang, setLang] = useState<keyof typeof tagMedsDicts>(() => {
-    const code = navigator.language.split("-")[0];
-    return code === "lv" || code === "ru" || code === "fr" || code === "en"
-      ? code
-      : (tag?.l ?? settings.lang);
+  const [lang, setLang] = useState<Locale>(() => {
+    for (const code of [navigator.language, navigator.language.split("-")[0]]) {
+      if (code && Object.hasOwn(languages, code)) return code as Locale;
+    }
+    return tag?.l ?? localeOf(settings);
   });
-  const t = tagMedsDicts[lang];
+  const t = translated(lang);
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col gap-4 bg-background px-5 py-8">
@@ -37,14 +38,14 @@ function FoundPage() {
         <span className="font-display text-xl font-semibold text-primary">Ķepatiņa</span>
       </div>
       <div className="flex flex-wrap gap-2">
-        {(["lv", "ru", "en", "fr"] as const).map((x) => (
+        {(Object.keys(languages) as Locale[]).map((x) => (
           <button
             key={x}
             className="rounded-xl border p-3 aria-pressed:bg-secondary"
             aria-pressed={lang === x}
             onClick={() => setLang(x)}
           >
-            {x.toUpperCase()}
+            {languages[x]}
           </button>
         ))}
       </div>
@@ -110,37 +111,28 @@ function FoundPage() {
   );
 }
 
-function LocationSms({
-  phone,
-  body,
-  lang,
-}: {
-  phone: string;
-  body: string;
-  lang: "lv" | "en" | "ru" | "fr";
-}) {
-  const l = {
-    ru: [
+function LocationSms({ phone, body, lang }: { phone: string; body: string; lang: Locale }) {
+  const copy = finderCopy(lang);
+  const l = [
+    copy(
       "Определить моё местоположение",
-      "Открыть SMS с координатами",
-      "Геолокация недоступна. Укажите место в SMS вручную.",
-    ],
-    en: [
-      "Get my location",
-      "Open SMS with coordinates",
-      "Location unavailable. Enter the location manually in a message.",
-    ],
-    lv: [
       "Noteikt manu atrašanās vietu",
-      "Atvērt SMS ar koordinātām",
-      "Vieta nav pieejama. Ierakstiet to īsziņā.",
-    ],
-    fr: [
+      "Get my location",
       "Me localiser",
+    ),
+    copy(
+      "Открыть SMS с координатами",
+      "Atvērt SMS ar koordinātām",
+      "Open SMS with coordinates",
       "Ouvrir le SMS avec les coordonnées",
+    ),
+    copy(
+      "Геолокация недоступна. Укажите место в SMS вручную.",
+      "Vieta nav pieejama. Ierakstiet to īsziņā.",
+      "Location unavailable. Enter the location manually in a message.",
       "Localisation indisponible. Indiquez le lieu par SMS.",
-    ],
-  }[lang];
+    ),
+  ];
   const [point, setPoint] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);

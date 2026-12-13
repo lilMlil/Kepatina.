@@ -1,3 +1,5 @@
+import { navigationFor } from "@/lib/translations";
+import { localeOf } from "@/lib/locales";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Camera, ChevronLeft, User } from "lucide-react";
@@ -31,7 +33,7 @@ export function PageHeading({
       {back && (
         <Link
           to={back}
-          aria-label={backLabel[settings.lang]}
+          aria-label={navigationFor(localeOf(settings))?.back ?? backLabel[settings.lang]}
           className="mb-2 inline-flex min-h-11 min-w-11 items-center gap-1 text-sm font-bold text-primary"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -161,10 +163,7 @@ export function NeedPetHint() {
   return (
     <Card className="space-y-3">
       {/* The fallback keeps the hint yellow even where the theme variable is not set. */}
-      <p
-        className="text-sm font-semibold text-warn"
-        style={{ color: "var(--warn, #f0b35a)" }}
-      >
+      <p className="text-sm font-semibold text-warn" style={{ color: "var(--warn, #f0b35a)" }}>
         {t.hNeedPet}
       </p>
       <Link
@@ -199,12 +198,10 @@ export function Avatar({
     >
       {src ? (
         <img src={src} alt="" className="h-full w-full object-cover" />
+      ) : fallback === "person" ? (
+        <User aria-hidden="true" style={{ width: size * 0.45, height: size * 0.45 }} />
       ) : (
-        fallback === "person" ? (
-          <User aria-hidden="true" style={{ width: size * 0.45, height: size * 0.45 }} />
-        ) : (
-          <PawIcon style={{ width: size * 0.45, height: size * 0.45 }} />
-        )
+        <PawIcon style={{ width: size * 0.45, height: size * 0.45 }} />
       )}
     </div>
   );
