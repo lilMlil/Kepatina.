@@ -83,7 +83,7 @@ const lv = {
   famInvalid: "Kods nav derīgs",
   famShared: "Dati tiek koplietoti ar ģimeni",
   famShare: "Kopīgot",
-  famShareText: "Pievienojies manai ģimenei lietotnē Ķepatiņa! Ielūguma kods: {code}",
+  famShareText: "Pievienojies manai ģimenei lietotnē Animora! Ielūguma kods: {code}",
   famRegen: "Jauns kods",
   famRegenQ:
     "Izveidot jaunu ielūguma kodu? Vecais kods vairs nedarbosies. Esošie dalībnieki paliks.",
@@ -190,7 +190,7 @@ const en: ExtraDict = {
   famInvalid: "That code isn't valid",
   famShared: "Data is shared with your family",
   famShare: "Share",
-  famShareText: "Join my family in Ķepatiņa! Invite code: {code}",
+  famShareText: "Join my family in Animora! Invite code: {code}",
   famRegen: "New code",
   famRegenQ: "Create a new invite code? The old code will stop working. Current members stay.",
   famCodeNew: "New code created",
@@ -293,7 +293,7 @@ const ru: ExtraDict = {
   famInvalid: "Код недействителен",
   famShared: "Данные общие с семьёй",
   famShare: "Поделиться",
-  famShareText: "Присоединяйся к моей семье в Ķepatiņa! Код приглашения: {code}",
+  famShareText: "Присоединяйся к моей семье в Animora! Код приглашения: {code}",
   famRegen: "Новый код",
   famRegenQ:
     "Создать новый код приглашения? Старый код перестанет работать. Текущие участники останутся.",
@@ -400,7 +400,7 @@ const fr: ExtraDict = {
   famInvalid: "Ce code n’est pas valide",
   famShared: "Données partagées avec la famille",
   famShare: "Partager",
-  famShareText: "Rejoins ma famille dans Ķepatiņa ! Code d’invitation : {code}",
+  famShareText: "Rejoins ma famille dans Animora ! Code d’invitation : {code}",
   famRegen: "Nouveau code",
   famRegenQ:
     "Créer un nouveau code d’invitation ? L’ancien code ne fonctionnera plus. Les membres actuels restent.",

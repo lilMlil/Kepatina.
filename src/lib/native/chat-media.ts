@@ -2,7 +2,7 @@ import { isNative } from "@/lib/native/platform";
 
 export type ChatMediaKind = "image" | "video" | "audio";
 
-const FOLDER = "Kepatina";
+const FOLDER = "Animora";
 /** Where saved files end up on Android (inside shared storage, so the gallery / Files app can see them). */
 const SAVE_DIR: Record<ChatMediaKind, string> = {
   image: `Pictures/${FOLDER}`,
@@ -10,7 +10,7 @@ const SAVE_DIR: Record<ChatMediaKind, string> = {
   audio: `Documents/${FOLDER}`,
 };
 const TEXT_DIR = `Documents/${FOLDER}`;
-const SHARE_CACHE_DIR = "kepatina-share";
+const SHARE_CACHE_DIR = "animora-share";
 
 function errorText(error: unknown): string {
   if (error instanceof Error) return error.message;

@@ -1,4 +1,4 @@
--- Ķepatiņa — Supabase database setup.
+-- Animora — Supabase database setup.
 -- Safe to run MORE THAN ONCE: Supabase Dashboard → SQL Editor → New query → paste everything → Run.
 
 -- 1) Personal data (one JSON row per signed-in user)

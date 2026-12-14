@@ -25,7 +25,7 @@ export function pushBackHandler(handler: () => boolean): () => void {
 
 /** Set when a password-reset link is opened; the profile page then asks for a new password. */
 export const RECOVERY_KEY = "kepatina/recovery";
-export const RECOVERY_EVENT = "kepatina:recovery";
+export const RECOVERY_EVENT = "animora:recovery";
 function markRecovery() {
   try {
     sessionStorage.setItem(RECOVERY_KEY, "1");

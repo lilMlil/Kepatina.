@@ -463,7 +463,7 @@ export function assemblePdf(images: PdfPageImage[], title: string, now = new Dat
   );
   object(
     3,
-    `<< /Title ${pdfTextString(title)} /Producer (Kepatina) /Creator (Kepatina) /CreationDate (${pdfDate(now)}) >>`,
+    `<< /Title ${pdfTextString(title)} /Producer (Animora) /Creator (Animora) /CreationDate (${pdfDate(now)}) >>`,
   );
 
   images.forEach((image, i) => {
@@ -561,7 +561,7 @@ export function safeFileName(name: string, extension: string): string {
     .replace(/_+/g, "_")
     .replace(/^[_.-]+|[_.-]+$/g, "")
     .slice(0, 80);
-  return `${base || "kepatina"}.${extension}`;
+  return `${base || "animora"}.${extension}`;
 }
 
 const isCancel = (error: unknown) =>
@@ -604,11 +604,11 @@ export async function deliverPdf(
     const { Filesystem, Directory } = await import("@capacitor/filesystem");
     const { Share } = await import("@capacitor/share");
     try {
-      await Filesystem.rmdir({ path: "kepatina-pdf", directory: Directory.Cache, recursive: true });
+      await Filesystem.rmdir({ path: "animora-pdf", directory: Directory.Cache, recursive: true });
     } catch {
       /* nothing to clean */
     }
-    const path = `kepatina-pdf/${fileName}`;
+    const path = `animora-pdf/${fileName}`;
     await Filesystem.writeFile({
       path,
       data: await blobToBase64(pdf),

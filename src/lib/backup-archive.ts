@@ -35,7 +35,7 @@ interface ArchiveFile extends Omit<StoredFileWithData, "blob"> {
 }
 
 interface ArchiveManifest {
-  app: "kepatina";
+  app: "animora";
   version: 1;
   exportedAt: string;
   data: SavedState;
@@ -153,7 +153,7 @@ export async function createBackupArchive(
     entries.push({ ...metadata, path });
   }
   const manifest: ArchiveManifest = {
-    app: "kepatina",
+    app: "animora",
     version: 1,
     exportedAt: new Date().toISOString(),
     data: validatedState,
@@ -247,7 +247,7 @@ export async function readBackupArchive(blob: Blob): Promise<BackupContents> {
   const raw: unknown = JSON.parse(await manifestFile.async("string"));
   if (
     !isRecord(raw) ||
-    raw["app"] !== "kepatina" ||
+    (raw["app"] !== "animora" && raw["app"] !== "kepatina") ||
     raw["version"] !== 1 ||
     !Array.isArray(raw["files"])
   ) {

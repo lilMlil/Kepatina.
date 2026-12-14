@@ -44,11 +44,11 @@ const isCancel = (error: unknown) =>
 async function writeToCache(file: StoredFile, blob: Blob): Promise<string> {
   const { Filesystem, Directory } = await import("@capacitor/filesystem");
   try {
-    await Filesystem.rmdir({ path: "kepatina-open", directory: Directory.Cache, recursive: true });
+    await Filesystem.rmdir({ path: "animora-open", directory: Directory.Cache, recursive: true });
   } catch {
     /* nothing to clean */
   }
-  const path = `kepatina-open/${safeName(file.name)}`;
+  const path = `animora-open/${safeName(file.name)}`;
   await Filesystem.writeFile({
     path,
     data: await blobToBase64(blob),

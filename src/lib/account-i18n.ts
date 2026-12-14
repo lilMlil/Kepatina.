@@ -71,7 +71,7 @@ export const accountCopy: Record<Exclude<Locale, `en-${string}`>, AccountCopy> =
     importQBody: "Pašreizējie dati šajā ierīcē tiks aizvietoti ar datiem no faila.",
     importQConfirm: "Atjaunot",
     imported: "Dati atjaunoti.",
-    importBad: "Šis nav derīgs Ķepatiņa kopijas fails.",
+    importBad: "Šis nav derīgs Animora kopijas fails.",
     exportFail: "Neizdevās izveidot kopiju.",
     storageFull:
       "Tālruņa atmiņa ir pilna — jaunākās izmaiņas netika saglabātas. Izveido rezerves kopiju iestatījumos.",
@@ -114,7 +114,7 @@ export const accountCopy: Record<Exclude<Locale, `en-${string}`>, AccountCopy> =
     importQBody: "The data on this device will be replaced with the data from the file.",
     importQConfirm: "Restore",
     imported: "Data restored.",
-    importBad: "This is not a valid Ķepatiņa backup file.",
+    importBad: "This is not a valid Animora backup file.",
     exportFail: "Couldn't create the backup.",
     storageFull:
       "Phone storage is full — the latest changes were not saved. Make a backup in Settings.",
@@ -157,7 +157,7 @@ export const accountCopy: Record<Exclude<Locale, `en-${string}`>, AccountCopy> =
     importQBody: "Данные на этом устройстве будут заменены данными из файла.",
     importQConfirm: "Восстановить",
     imported: "Данные восстановлены.",
-    importBad: "Это не файл резервной копии Ķepatiņa.",
+    importBad: "Это не файл резервной копии Animora.",
     exportFail: "Не удалось создать копию.",
     storageFull:
       "Память телефона заполнена — последние изменения не сохранены. Сделайте резервную копию в настройках.",
@@ -201,7 +201,7 @@ export const accountCopy: Record<Exclude<Locale, `en-${string}`>, AccountCopy> =
     importQBody: "Les données de cet appareil seront remplacées par celles du fichier.",
     importQConfirm: "Restaurer",
     imported: "Données restaurées.",
-    importBad: "Ce n’est pas un fichier de sauvegarde Ķepatiņa valide.",
+    importBad: "Ce n’est pas un fichier de sauvegarde Animora valide.",
     exportFail: "Impossible de créer la sauvegarde.",
     storageFull:
       "La mémoire du téléphone est pleine — les dernières modifications n’ont pas été enregistrées. Faites une sauvegarde dans les réglages.",
@@ -245,7 +245,7 @@ export const accountCopy: Record<Exclude<Locale, `en-${string}`>, AccountCopy> =
     importQBody: "Die Daten auf diesem Gerät werden durch die Daten aus der Datei ersetzt.",
     importQConfirm: "Wiederherstellen",
     imported: "Daten wiederhergestellt.",
-    importBad: "Keine gültige Ķepatiņa-Sicherungsdatei.",
+    importBad: "Keine gültige Animora-Sicherungsdatei.",
     exportFail: "Sicherung fehlgeschlagen.",
     storageFull:
       "Telefonspeicher voll. Letzte Änderungen nicht gespeichert. Erstelle in den Einstellungen eine Sicherung.",
@@ -289,7 +289,7 @@ export const accountCopy: Record<Exclude<Locale, `en-${string}`>, AccountCopy> =
     importQBody: "De gegevens op dit apparaat worden vervangen door die uit het bestand.",
     importQConfirm: "Herstellen",
     imported: "Gegevens hersteld.",
-    importBad: "Ongeldige reservekopie van Ķepatiņa.",
+    importBad: "Ongeldige reservekopie van Animora.",
     exportFail: "Reservekopie maken mislukt.",
     storageFull:
       "Telefoongeheugen vol. Laatste wijzigingen niet opgeslagen. Maak een reservekopie via Instellingen.",
@@ -332,7 +332,7 @@ export const accountCopy: Record<Exclude<Locale, `en-${string}`>, AccountCopy> =
     importQBody: "Dane na tym urządzeniu zostaną zastąpione danymi z pliku.",
     importQConfirm: "Przywróć",
     imported: "Przywrócono dane.",
-    importBad: "Nieprawidłowy plik kopii zapasowej Ķepatiņa.",
+    importBad: "Nieprawidłowy plik kopii zapasowej Animora.",
     exportFail: "Nie udało się utworzyć kopii.",
     storageFull:
       "Pamięć telefonu jest pełna. Ostatnie zmiany nie zostały zapisane. Utwórz kopię w ustawieniach.",
@@ -375,7 +375,7 @@ export const accountCopy: Record<Exclude<Locale, `en-${string}`>, AccountCopy> =
     importQBody: "Uppgifterna på enheten ersätts med uppgifterna i filen.",
     importQConfirm: "Återställ",
     imported: "Uppgifterna har återställts.",
-    importBad: "Ogiltig säkerhetskopia för Ķepatiņa.",
+    importBad: "Ogiltig säkerhetskopia för Animora.",
     exportFail: "Det gick inte att skapa en säkerhetskopia.",
     storageFull:
       "Telefonens lagring är full. De senaste ändringarna sparades inte. Skapa en säkerhetskopia i inställningarna.",
@@ -418,7 +418,7 @@ export const accountCopy: Record<Exclude<Locale, `en-${string}`>, AccountCopy> =
     importQBody: "Laitteen tiedot korvataan tiedoston tiedoilla.",
     importQConfirm: "Palauta",
     imported: "Tiedot palautettu.",
-    importBad: "Virheellinen Ķepatiņa-varmuuskopio.",
+    importBad: "Virheellinen Animora-varmuuskopio.",
     exportFail: "Varmuuskopiointi epäonnistui.",
     storageFull:
       "Puhelimen muisti on täynnä. Viimeisimpiä muutoksia ei tallennettu. Tee varmuuskopio asetuksissa.",
@@ -461,7 +461,7 @@ export const accountCopy: Record<Exclude<Locale, `en-${string}`>, AccountCopy> =
     importQBody: "Šio įrenginio duomenys bus pakeisti failo duomenimis.",
     importQConfirm: "Atkurti",
     imported: "Duomenys atkurti.",
-    importBad: "Netinkamas „Ķepatiņa“ atsarginės kopijos failas.",
+    importBad: "Netinkamas „Animora“ atsarginės kopijos failas.",
     exportFail: "Nepavyko sukurti atsarginės kopijos.",
     storageFull:
       "Telefono atmintis pilna. Naujausi pakeitimai neišsaugoti. Nustatymuose sukurkite atsarginę kopiją.",
@@ -504,7 +504,7 @@ export const accountCopy: Record<Exclude<Locale, `en-${string}`>, AccountCopy> =
     importQBody: "Seadme andmed asendatakse failis olevate andmetega.",
     importQConfirm: "Taasta",
     imported: "Andmed taastatud.",
-    importBad: "See ei ole kehtiv Ķepatiņa varukoopia.",
+    importBad: "See ei ole kehtiv Animora varukoopia.",
     exportFail: "Varukoopia loomine nurjus.",
     storageFull:
       "Telefoni mälu on täis. Viimased muudatused jäid salvestamata. Tee seadetes varukoopia.",

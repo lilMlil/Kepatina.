@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "lv.kepatina.app",
-  appName: "Ķepatiņa",
+  appName: "Animora",
   webDir: "dist",
   android: { allowMixedContent: false },
   plugins: {
@@ -14,7 +14,7 @@ const config: CapacitorConfig = {
       showSpinner: false,
     },
     LocalNotifications: {
-      smallIcon: "ic_stat_kepatina",
+      smallIcon: "ic_stat_animora",
       iconColor: "#2f6b4f",
     },
   },

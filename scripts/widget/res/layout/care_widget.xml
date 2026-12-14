@@ -2,4 +2,4 @@
     android:id="@+id/care_summary" android:layout_width="match_parent"
     android:layout_height="match_parent" android:background="#14352C"
     android:textColor="#FFFFFF" android:textSize="17sp" android:padding="12dp"
-    android:gravity="center_vertical" android:text="Ķepatiņa" />
+    android:gravity="center_vertical" android:text="Animora" />
