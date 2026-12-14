@@ -19,8 +19,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   ] as const;
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col bg-background">
-      <header className="sticky top-0 z-30 flex items-center justify-between bg-background/90 px-5 py-3 backdrop-blur">
+    <div className="mx-auto flex min-h-screen max-w-3xl flex-col bg-background">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-background/95 px-4 py-3 backdrop-blur">
         <Link to="/" className="flex items-center gap-2">
           <img
             src={`${import.meta.env.BASE_URL}icon-192.png`}
@@ -35,7 +35,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link
             to="/settings"
             aria-label={t.settings}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-primary"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary"
           >
             <Settings className="h-5 w-5" />
           </Link>
@@ -61,8 +61,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           {accountFor(settings).banner}
         </Link>
       )}
-      <main className="flex-1 space-y-5 px-5 pb-44 pt-2">{children}</main>
-      <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md border-t bg-card/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur">
+      <main className="flex-1 space-y-5 px-4 pb-48 pt-4 sm:px-6">{children}</main>
+      <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-3xl border-t bg-card/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur">
         <ul className="grid grid-cols-5 gap-1">
           {tabs.map(({ to, label, icon: Icon }) => {
             const active = to === "/" ? path === "/" : path.startsWith(to);
@@ -70,20 +70,21 @@ export function AppShell({ children }: { children: ReactNode }) {
               <li key={to} className="min-w-0">
                 <Link
                   to={to}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex w-full min-w-0 flex-col items-center gap-1 rounded-2xl px-0.5 py-1.5 text-[10px] font-bold leading-tight",
+                    "flex w-full min-w-0 flex-col items-center gap-1 rounded-2xl px-0.5 py-1.5 text-xs font-bold leading-tight",
                     active ? "text-primary" : "text-muted-foreground",
                   )}
                 >
                   <span
                     className={cn(
-                      "flex h-8 w-11 items-center justify-center rounded-full",
+                      "flex h-10 w-12 items-center justify-center rounded-full",
                       active && "bg-secondary",
                     )}
                   >
-                    <Icon className="h-5 w-5" />
+                    <Icon className="h-6 w-6" aria-hidden="true" />
                   </span>
-                  <span className="block w-full truncate text-center tracking-tight">{label}</span>
+                  <span className="block w-full break-words text-center [overflow-wrap:anywhere]">{label}</span>
                 </Link>
               </li>
             );
