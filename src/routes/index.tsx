@@ -183,9 +183,6 @@ function Home() {
         </h1>
         <p className="relative mt-2 text-sm text-muted-foreground">{t.heroBody}</p>
       </section>
-      {(selectedPet ?? pets[0]) && (
-        <Journal key={selectedPet?.id ?? pets[0]?.id} pet={(selectedPet ?? pets[0])!} />
-      )}
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">
@@ -200,6 +197,7 @@ function Home() {
               <button
                 key={p.id}
                 onClick={() => selectPet(p.id)}
+                aria-pressed={p.id === selectedPetId}
                 className={`flex shrink-0 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-4 ${p.id === selectedPetId ? "border-primary bg-secondary" : "bg-card"}`}
               >
                 <Avatar src={p.photo} size={36} />
@@ -233,13 +231,16 @@ function Home() {
         </section>
       )}
 
+      {(selectedPet ?? pets[0]) && (
+        <Journal key={selectedPet?.id ?? pets[0]?.id} pet={(selectedPet ?? pets[0])!} />
+      )}
       <section className="space-y-3">
-        <h2 className="text-center text-xl font-semibold">{t.tools}</h2>
+        <h2 className="text-xl font-semibold">{t.tools}</h2>
         <Link
           to="/expenses"
           className="flex items-center gap-3 rounded-3xl border bg-card p-4 shadow-soft"
         >
-          <Wallet className="h-5 w-5 shrink-0 text-accent-foreground" />
+          <Wallet className="h-5 w-5 shrink-0 text-primary" />
           <span className="font-semibold">{t.exTitle}</span>
         </Link>
         <Link to="/seasonal" className="block rounded-3xl border bg-card p-4 shadow-soft">
@@ -253,7 +254,7 @@ function Home() {
             </span>
           )}
         </Link>
-        <div className="grid grid-cols-3 gap-2 [&>a]:min-w-0 [&>a]:break-words [&>a]:[hyphens:auto] [&>a]:[overflow-wrap:anywhere]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 [&>a]:min-w-0 [&>a]:break-words [&>a]:[hyphens:auto] [&>a]:[overflow-wrap:anywhere]">
           <Link
             to="/food"
             className="min-w-0 rounded-3xl border bg-card px-2 py-4 text-center shadow-soft"
@@ -261,10 +262,10 @@ function Home() {
             <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-peach text-accent-foreground">
               <UtensilsCrossed className="h-5 w-5" />
             </span>
-            <h3 className="mt-3 text-[clamp(0.8rem,3.4vw,1rem)] font-semibold leading-tight">
+            <h3 className="mt-3 text-base font-semibold leading-tight">
               {t.tabFood}
             </h3>
-            <p className="mt-1 text-[clamp(0.65rem,2.8vw,0.75rem)] leading-snug text-muted-foreground">
+            <p className="mt-1 text-sm leading-snug text-muted-foreground">
               {t.foodHeroBody}
             </p>
           </Link>
@@ -275,10 +276,10 @@ function Home() {
             <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-peach text-accent-foreground">
               <Stethoscope className="h-5 w-5" />
             </span>
-            <h3 className="mt-3 text-[clamp(0.8rem,3.4vw,1rem)] font-semibold leading-tight">
+            <h3 className="mt-3 text-base font-semibold leading-tight">
               {t.tabSymptoms}
             </h3>
-            <p className="mt-1 text-[clamp(0.65rem,2.8vw,0.75rem)] leading-snug text-muted-foreground">
+            <p className="mt-1 text-sm leading-snug text-muted-foreground">
               {t.symptomsTool}
             </p>
           </Link>
@@ -289,23 +290,21 @@ function Home() {
             <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-peach text-accent-foreground">
               <Bell className="h-5 w-5" />
             </span>
-            <h3 className="mt-3 text-[clamp(0.8rem,3.4vw,1rem)] font-semibold leading-tight">
+            <h3 className="mt-3 text-base font-semibold leading-tight">
               {t.tabReminders}
             </h3>
-            <p className="mt-1 text-[clamp(0.65rem,2.8vw,0.75rem)] leading-snug text-muted-foreground">
+            <p className="mt-1 text-sm leading-snug text-muted-foreground">
               {t.remindersTool}
             </p>
           </Link>
         </div>
-        <Carousel
-          prevLabel={carouselLabels[0]}
-          nextLabel={carouselLabels[1]}
-          items={slides.map((x) => (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {slides.map((x) => (
             <Link
               key={x.title}
               search={"privateMode" in x ? { privateMode: true } : {}}
               to={x.to}
-              className="flex h-full min-h-[11rem] flex-col gap-3 rounded-3xl border bg-card p-5 shadow-soft"
+              className="flex h-full flex-col gap-2 rounded-3xl border bg-card p-5 shadow-soft"
             >
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-peach text-accent-foreground">
                 <x.icon className="h-6 w-6" />
@@ -314,7 +313,7 @@ function Home() {
               <span className="block text-sm text-muted-foreground">{x.text}</span>
             </Link>
           ))}
-        />
+        </div>
       </section>
 
       <div className="flex gap-2 text-xs font-semibold text-warn">
