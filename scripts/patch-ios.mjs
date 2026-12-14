@@ -11,7 +11,7 @@ let plist = readFileSync(file, "utf8");
 if (!plist.includes("<key>NSMicrophoneUsageDescription</key>")) {
   const updated = plist.replace(
     /<\/dict>(\s*<\/plist>\s*)$/,
-    "    <key>NSMicrophoneUsageDescription</key>\n    <string>Ķepatiņa uses the microphone only when you record a family chat voice message.</string>\n</dict>$1",
+    "    <key>NSMicrophoneUsageDescription</key>\n    <string>Animora uses the microphone only when you record a family chat voice message.</string>\n</dict>$1",
   );
   if (updated === plist) throw new Error("Could not find the root dictionary in Info.plist.");
   plist = updated;

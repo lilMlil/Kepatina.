@@ -1,10 +1,10 @@
-/* Ķepatiņa service worker: lets the installed iPhone app open and work without internet.
+/* Animora service worker: lets the installed iPhone app open and work without internet.
  * - index.html: network first, falls back to the saved copy when offline
  * - /assets/* (files with a hash in the name): cache first, they never change
  * - everything else from this site (icons, GIFs, manifest): saved copy at once, refreshed in background
  * - other sites (Supabase, maps, etc.) are never touched
  */
-const VERSION = "kepatina-v1";
+const VERSION = "animora-v1";
 const SHELL = VERSION + "-shell";
 const ASSETS = VERSION + "-assets";
 const OTHER = VERSION + "-other";

@@ -409,11 +409,11 @@ export async function shareMemoryFile(file: MemoryFile, title: string): Promise<
     const { Filesystem, Directory } = await import("@capacitor/filesystem");
     const { Share } = await import("@capacitor/share");
     try {
-      await Filesystem.rmdir({ path: "kepatina-share", directory: Directory.Cache, recursive: true });
+      await Filesystem.rmdir({ path: "animora-share", directory: Directory.Cache, recursive: true });
     } catch {
       /* nothing to clean */
     }
-    const path = `kepatina-share/${name}`;
+    const path = `animora-share/${name}`;
     await Filesystem.writeFile({
       path,
       data: await blobToBase64(blob),

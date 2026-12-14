@@ -45,7 +45,7 @@ if (!xml.includes("auth-callback")) {
 writeFileSync(file, xml);
 console.log("AndroidManifest.xml patched:", missing.length ? missing.join(", ") : "nothing to add");
 
-// Notification small icon (white paw) used by capacitor.config.ts → ic_stat_kepatina
+// Notification small icon (white paw) used by capacitor.config.ts → ic_stat_animora
 if (existsSync("assets/android-notification")) {
   cpSync("assets/android-notification", "android/app/src/main/res", { recursive: true });
   console.log("Notification icon copied.");

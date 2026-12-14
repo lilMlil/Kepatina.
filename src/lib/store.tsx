@@ -974,7 +974,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const exportBackup = useCallback(
     () =>
       JSON.stringify({
-        app: "kepatina",
+        app: "animora",
         version: 1,
         exportedAt: new Date().toISOString(),
         data: stateRef.current,
@@ -986,7 +986,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try {
       const j = JSON.parse(raw) as { app?: string; data?: Partial<SavedState> };
       const d = j?.data;
-      if (j?.app !== "kepatina" || !d || !Array.isArray(d.pets)) return false;
+      if ((j?.app !== "animora" && j?.app !== "kepatina") || !d || !Array.isArray(d.pets)) return false;
       try {
         // keep the data that is being replaced, just in case
         localStorage.setItem(BEFORE_RESTORE_KEY, JSON.stringify(stateRef.current));

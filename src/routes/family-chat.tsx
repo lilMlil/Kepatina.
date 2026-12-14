@@ -870,7 +870,7 @@ function FamilyChatPage() {
   function mediaFileName(message: FamilyMessage) {
     const fromPath = message.media_path?.match(/\.([a-z0-9]{2,5})$/i)?.[1]?.toLowerCase();
     const fallback = { image: "jpg", video: "mp4", audio: "m4a", text: "txt" }[message.kind];
-    return `kepatina-${message.kind}-${fileStamp(message)}.${fromPath ?? fallback}`;
+    return `animora-${message.kind}-${fileStamp(message)}.${fromPath ?? fallback}`;
   }
 
   /** A fresh link, because the one shown in the chat expires after an hour. */
@@ -923,7 +923,7 @@ function FamilyChatPage() {
       if (message.kind === "text") {
         const where = await saveText(
           message.content ?? "",
-          `kepatina-text-${fileStamp(message)}.txt`,
+          `animora-text-${fileStamp(message)}.txt`,
         );
         toast.success(where ? `${labels.saved}: ${where}` : labels.saved);
         return;

@@ -10,22 +10,22 @@ const KEY = "kepatina/install-hint-dismissed";
 const copy: Record<Lang, { title: string; body: string; close: string }> = {
   lv: {
     title: "Instalē kā lietotni",
-    body: "Pieskaries pogai «Kopīgot» un izvēlies «Pievienot sākuma ekrānam». Tad Ķepatiņa atvērsies pilnā ekrānā.",
+    body: "Pieskaries pogai «Kopīgot» un izvēlies «Pievienot sākuma ekrānam». Tad Animora atvērsies pilnā ekrānā.",
     close: "Aizvērt",
   },
   en: {
     title: "Install as an app",
-    body: "Tap Share, then “Add to Home Screen”. Ķepatiņa will then open full screen like a normal app.",
+    body: "Tap Share, then “Add to Home Screen”. Animora will then open full screen like a normal app.",
     close: "Close",
   },
   ru: {
     title: "Установи как приложение",
-    body: "Нажми «Поделиться», затем «На экран “Домой”». Ķepatiņa будет открываться на весь экран, как обычное приложение.",
+    body: "Нажми «Поделиться», затем «На экран “Домой”». Animora будет открываться на весь экран, как обычное приложение.",
     close: "Закрыть",
   },
   fr: {
     title: "Installer comme application",
-    body: "Touchez Partager, puis « Sur l’écran d’accueil ». Ķepatiņa s’ouvrira alors en plein écran.",
+    body: "Touchez Partager, puis « Sur l’écran d’accueil ». Animora s’ouvrira alors en plein écran.",
     close: "Fermer",
   },
 };

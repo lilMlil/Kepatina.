@@ -131,7 +131,7 @@ function SettingsPage() {
 
   const saveCopy = async () => {
     const json = exportBackup();
-    const name = `kepatina-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    const name = `animora-backup-${new Date().toISOString().slice(0, 10)}.json`;
     try {
       if (isNative()) {
         const { Filesystem, Directory, Encoding } = await import("@capacitor/filesystem");

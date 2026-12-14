@@ -53,7 +53,7 @@ const lv = {
   hReportOwner: "Saimnieks",
   hReportEmpty: "Nav ierakstu",
   hReportFooter:
-    "Dati ievadīti ar Ķepatiņa lietotni, ko aizpildījis saimnieks. Dokuments neaizstāj veterinārārsta ierakstus.",
+    "Dati ievadīti ar Animora lietotni, ko aizpildījis saimnieks. Dokuments neaizstāj veterinārārsta ierakstus.",
   hOpen: "Veselības žurnāls",
   hUnitKg: "kg",
   hUnitG: "g",
@@ -120,7 +120,7 @@ const en: HealthDict = {
   hReportOwner: "Owner",
   hReportEmpty: "No entries",
   hReportFooter:
-    "Data entered by the owner in the Ķepatiņa app. This document does not replace the veterinarian's own records.",
+    "Data entered by the owner in the Animora app. This document does not replace the veterinarian's own records.",
   hOpen: "Health journal",
   hUnitKg: "kg",
   hUnitG: "g",
@@ -185,7 +185,7 @@ const ru: HealthDict = {
   hReportOwner: "Владелец",
   hReportEmpty: "Записей нет",
   hReportFooter:
-    "Данные внесены владельцем в приложении Ķepatiņa. Документ не заменяет записи ветеринара.",
+    "Данные внесены владельцем в приложении Animora. Документ не заменяет записи ветеринара.",
   hOpen: "Журнал здоровья",
   hUnitKg: "кг",
   hUnitG: "г",
@@ -251,7 +251,7 @@ const fr: HealthDict = {
   hReportOwner: "Propriétaire",
   hReportEmpty: "Aucune entrée",
   hReportFooter:
-    "Données saisies par le propriétaire dans l’application Ķepatiņa. Ce document ne remplace pas les dossiers du vétérinaire.",
+    "Données saisies par le propriétaire dans l’application Animora. Ce document ne remplace pas les dossiers du vétérinaire.",
   hOpen: "Carnet de santé",
   hUnitKg: "kg",
   hUnitG: "g",

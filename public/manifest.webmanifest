@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Ķepatiņa",
-  "short_name": "Ķepatiņa",
-  "description": "Ķepatiņa — mājdzīvnieku aprūpe vienuviet.",
+  "name": "Animora",
+  "short_name": "Animora",
+  "description": "Animora — mājdzīvnieku aprūpe vienuviet.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -31,7 +31,7 @@ export const privacyDocs: Record<Lang, PrivacyDoc> = {
     linkLabel: "Privātuma politika",
     agree: "Reģistrējoties tu piekrīti privātuma politikai:",
     intro:
-      "Ķepatiņa ir mājdzīvnieku aprūpes lietotne. Šeit īsi un saprotami paskaidrots, kādus datus lietotne apstrādā, kur tie glabājas un ko tu vari ar tiem darīt.",
+      "Animora ir mājdzīvnieku aprūpes lietotne. Šeit īsi un saprotami paskaidrots, kādus datus lietotne apstrādā, kur tie glabājas un ko tu vari ar tiem darīt.",
     sections: [
       {
         h: "1. Kas atbild par datiem",
@@ -134,7 +134,7 @@ export const privacyDocs: Record<Lang, PrivacyDoc> = {
     linkLabel: "Privacy policy",
     agree: "By signing up you agree to the privacy policy:",
     intro:
-      "Ķepatiņa is a pet-care app. This page explains in plain language what data the app handles, where it is stored and what you can do with it.",
+      "Animora is a pet-care app. This page explains in plain language what data the app handles, where it is stored and what you can do with it.",
     sections: [
       {
         h: "1. Who is responsible",
@@ -237,7 +237,7 @@ export const privacyDocs: Record<Lang, PrivacyDoc> = {
     linkLabel: "Политика конфиденциальности",
     agree: "Регистрируясь, вы соглашаетесь с политикой конфиденциальности:",
     intro:
-      "Ķepatiņa — приложение для ухода за питомцами. Здесь простым языком объясняется, какие данные использует приложение, где они хранятся и что вы можете с ними делать.",
+      "Animora — приложение для ухода за питомцами. Здесь простым языком объясняется, какие данные использует приложение, где они хранятся и что вы можете с ними делать.",
     sections: [
       {
         h: "1. Кто отвечает за данные",
@@ -340,7 +340,7 @@ export const privacyDocs: Record<Lang, PrivacyDoc> = {
     linkLabel: "Politique de confidentialité",
     agree: "En vous inscrivant, vous acceptez la politique de confidentialité :",
     intro:
-      "Ķepatiņa est une application de soins pour animaux de compagnie. Cette page explique simplement quelles données l’application traite, où elles sont stockées et ce que vous pouvez en faire.",
+      "Animora est une application de soins pour animaux de compagnie. Cette page explique simplement quelles données l’application traite, où elles sont stockées et ce que vous pouvez en faire.",
     sections: [
       {
         h: "1. Qui est responsable",

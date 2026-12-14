@@ -35,7 +35,7 @@ function FoundPage() {
           height={32}
           className="h-8 w-8 rounded-xl"
         />
-        <span className="font-display text-xl font-semibold text-primary">Ķepatiņa</span>
+        <span className="font-display text-xl font-semibold text-primary">Animora</span>
       </div>
       <div className="flex flex-wrap gap-2">
         {(Object.keys(languages) as Locale[]).map((x) => (

@@ -1,9 +1,9 @@
 {
-  "name": "kepatina",
+  "name": "animora",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Ķepatiņa — mājdzīvnieku aprūpes lietotne (Android / iOS)",
+  "description": "Animora — mājdzīvnieku aprūpes lietotne (Android / iOS)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

@@ -96,7 +96,7 @@ function RootComponent() {
 
   useEffect(() => {
     if (!supabaseConfigured)
-      console.warn("[Ķepatiņa] Supabase is not configured: accounts and sync are disabled.");
+      console.warn("[Animora] Supabase is not configured: accounts and sync are disabled.");
   }, []);
 
   return (
