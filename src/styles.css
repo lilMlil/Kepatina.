@@ -160,3 +160,16 @@
     font-family: var(--font-display);
   }
 }
+
+/* Accessible interface refinements; retain the existing semantic palette. */
+:root { --radius: 0.875rem; }
+:root:not(.dark) { --muted-foreground: oklch(0.42 0.04 160); --border: oklch(0.83 0.025 110); }
+.dark { --muted-foreground: oklch(0.82 0.025 150); --border: oklch(0.45 0.03 160); }
+@layer base {
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+  input, textarea, select { font-size: max(1rem, 16px); }
+  body { line-height: 1.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
