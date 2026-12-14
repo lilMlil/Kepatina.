@@ -22,6 +22,8 @@ import {
   UtensilsCrossed,
   Wallet,
   Leaf,
+  ChevronRight,
+  PawPrint,
 } from "lucide-react";
 import { Avatar, Card } from "@/components/kit";
 import { Carousel } from "@/components/Carousel";
@@ -123,7 +125,7 @@ function Home() {
         <Link
           key={r.key}
           to={r.to}
-          className="flex h-full min-h-[8rem] flex-col gap-1 rounded-3xl border bg-card p-4 shadow-soft"
+          className="flex h-full min-h-[8rem] flex-col gap-1 rounded-2xl border bg-card p-4"
         >
           <span className="flex items-center gap-2 text-sm font-bold text-primary">
             <Bell className="h-4 w-4 shrink-0" />
@@ -174,14 +176,12 @@ function Home() {
 
   return (
     <>
-      <section className="relative overflow-hidden rounded-3xl border bg-welcome p-5 shadow-soft">
-        <p className="relative text-sm font-bold text-muted-foreground">
-          {owner.name ? `${t.greeting.replace("!", "")}, ${owner.name}!` : t.greeting}
-        </p>
-        <h1 className="relative mt-1 text-3xl font-semibold leading-tight text-primary">
-          {t.heroTitle}
-        </h1>
-        <p className="relative mt-2 text-sm text-muted-foreground">{t.heroBody}</p>
+      <section className="flex items-center justify-between gap-4 py-2">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-muted-foreground">{new Intl.DateTimeFormat(localeOf(settings), { dateStyle: "full" }).format(new Date())}</p>
+          <h1 className="mt-1 break-words text-2xl font-bold tracking-tight sm:text-3xl">{owner.name ? `${t.greeting.replace("!", "")}, ${owner.name}!` : t.greeting}</h1>
+        </div>
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground"><PawPrint className="h-6 w-6" /></span>
       </section>
 
       <section className="space-y-3">
@@ -192,17 +192,17 @@ function Home() {
           </Link>
         </div>
         {pets.length ? (
-          <div className="flex gap-3 overflow-x-auto pb-1">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {pets.map((p) => (
               <button
                 key={p.id}
                 onClick={() => selectPet(p.id)}
                 aria-pressed={p.id === selectedPetId}
-                className={`flex shrink-0 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-4 ${p.id === selectedPetId ? "border-primary bg-secondary" : "bg-card"}`}
+                className={`flex min-w-0 items-center gap-3 rounded-2xl border p-3 text-left ${p.id === selectedPetId ? "border-primary bg-secondary" : "bg-card"}`}
               >
-                <Avatar src={p.photo} size={36} />
-                <span className="text-sm font-bold">{p.name}</span>
-                <span className="text-xs text-muted-foreground">{speciesLabel(t, p.species)}</span>
+                <Avatar src={p.photo} size={56} />
+                <span className="min-w-0 flex-1"><span className="block break-words text-lg font-bold">{p.name}</span><span className="block text-sm text-muted-foreground">{speciesLabel(t, p.species)}</span></span>
+                <ChevronRight className="h-5 w-5 shrink-0 text-primary" />
               </button>
             ))}
           </div>
@@ -220,6 +220,14 @@ function Home() {
         )}
       </section>
 
+      <section className="grid grid-cols-3 gap-2 sm:gap-3">
+        {([{to:"/food",icon:UtensilsCrossed,title:t.tabFood},{to:"/symptoms",icon:Stethoscope,title:t.tabSymptoms},{to:"/reminders",icon:Bell,title:t.tabReminders}] as const).map(x => (
+          <Link key={x.to} to={x.to} className="flex min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border bg-card px-2 py-4 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-peach text-accent-foreground"><x.icon className="h-6 w-6" /></span>
+            <span className="text-sm font-bold leading-snug [overflow-wrap:anywhere]">{x.title}</span>
+          </Link>
+        ))}
+      </section>
       <PetPlanner navigation={carouselLabels} />
       {infoSlides.length > 0 && (
         <section>
@@ -231,9 +239,6 @@ function Home() {
         </section>
       )}
 
-      {(selectedPet ?? pets[0]) && (
-        <Journal key={selectedPet?.id ?? pets[0]?.id} pet={(selectedPet ?? pets[0])!} />
-      )}
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">{t.tools}</h2>
         <Link
@@ -254,68 +259,27 @@ function Home() {
             </span>
           )}
         </Link>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 [&>a]:min-w-0 [&>a]:break-words [&>a]:[hyphens:auto] [&>a]:[overflow-wrap:anywhere]">
-          <Link
-            to="/food"
-            className="min-w-0 rounded-3xl border bg-card px-2 py-4 text-center shadow-soft"
-          >
-            <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-peach text-accent-foreground">
-              <UtensilsCrossed className="h-5 w-5" />
-            </span>
-            <h3 className="mt-3 text-base font-semibold leading-tight">
-              {t.tabFood}
-            </h3>
-            <p className="mt-1 text-sm leading-snug text-muted-foreground">
-              {t.foodHeroBody}
-            </p>
-          </Link>
-          <Link
-            to="/symptoms"
-            className="min-w-0 rounded-3xl border bg-card px-2 py-4 text-center shadow-soft"
-          >
-            <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-peach text-accent-foreground">
-              <Stethoscope className="h-5 w-5" />
-            </span>
-            <h3 className="mt-3 text-base font-semibold leading-tight">
-              {t.tabSymptoms}
-            </h3>
-            <p className="mt-1 text-sm leading-snug text-muted-foreground">
-              {t.symptomsTool}
-            </p>
-          </Link>
-          <Link
-            to="/reminders"
-            className="min-w-0 rounded-3xl border bg-card px-2 py-4 text-center shadow-soft"
-          >
-            <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-peach text-accent-foreground">
-              <Bell className="h-5 w-5" />
-            </span>
-            <h3 className="mt-3 text-base font-semibold leading-tight">
-              {t.tabReminders}
-            </h3>
-            <p className="mt-1 text-sm leading-snug text-muted-foreground">
-              {t.remindersTool}
-            </p>
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {slides.map((x) => (
             <Link
               key={x.title}
               search={"privateMode" in x ? { privateMode: true } : {}}
               to={x.to}
-              className="flex h-full flex-col gap-2 rounded-3xl border bg-card p-5 shadow-soft"
+              className="flex min-h-[76px] items-center gap-3 rounded-2xl border bg-card p-3"
             >
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-peach text-accent-foreground">
                 <x.icon className="h-6 w-6" />
               </span>
-              <span className="block text-lg font-semibold leading-tight">{x.title}</span>
-              <span className="block text-sm text-muted-foreground">{x.text}</span>
+              <span className="min-w-0 flex-1"><span className="block break-words text-base font-semibold leading-snug">{x.title}</span><span className="sr-only">{x.text}</span></span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
             </Link>
           ))}
         </div>
       </section>
 
+      {(selectedPet ?? pets[0]) && (
+        <Journal key={selectedPet?.id ?? pets[0]?.id} pet={(selectedPet ?? pets[0])!} />
+      )}
       <div className="flex gap-2 text-xs font-semibold text-warn">
         <Info className="h-4 w-4 shrink-0" /> {t.disclaimer}
       </div>
