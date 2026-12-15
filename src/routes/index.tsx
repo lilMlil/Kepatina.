@@ -1,7 +1,8 @@
 import { formatDate } from "@/lib/health";
 import { navigationFor } from "@/lib/translations";
 import { cardLabels, localeOf } from "@/lib/locales";
-import { UserRound } from "lucide-react";
+import { titles } from "@/lib/discover";
+import { MapPin, UserRound } from "lucide-react";
 import { Journal } from "@/components/Journal";
 import { PetPlanner } from "@/components/PetPlanner";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -73,7 +74,6 @@ function Home() {
       )[settings.lang];
   const labels = cardLabels(localeOf(settings));
   const slides = [
-    { to: "/sitter", icon: UserRound, title: labels[0], text: labels[3] },
     { to: "/tag", icon: QrCode, title: labels[1], text: labels[2], privateMode: true },
     { to: "/checklist", icon: ClipboardCheck, title: checklistText[0], text: checklistText[1] },
     { to: "/care", icon: BookOpen, title: t.careGuides, text: t.careGuidesTool },
@@ -235,6 +235,26 @@ function Home() {
 
       <section className="home-tools space-y-3">
         <h2 className="text-center text-xl font-semibold">{t.tools}</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {(
+            [
+              ["/clinics", MapPin, titles[settings.lang][0]],
+              ["/encyclopedia", BookOpen, titles[settings.lang][1]],
+              ["/sitter", UserRound, labels[0]],
+            ] as const
+          ).map(([to, Icon, label]) => (
+            <Link
+              key={to}
+              to={to}
+              className="flex min-w-0 items-center gap-3 rounded-3xl border bg-card p-4 font-bold shadow-soft sm:flex-col sm:text-center [overflow-wrap:anywhere]"
+            >
+              <span className="rounded-full bg-secondary p-3 text-primary">
+                <Icon size={22} />
+              </span>
+              {label}
+            </Link>
+          ))}
+        </div>
         <Link
           to="/expenses"
           className="flex items-center gap-3 rounded-3xl border bg-card p-4 shadow-soft"

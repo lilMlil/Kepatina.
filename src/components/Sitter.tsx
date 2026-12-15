@@ -23,6 +23,7 @@ export function Sitter() {
     [error, E] = useState(false),
     [busy, B] = useState(false),
     [open, O] = useState(true);
+  const [copied, mark] = useState("");
   const lock = useRef(false);
   async function run(op: string, args: Record<string, string | number> = {}) {
     if (!user || lock.current) return;
@@ -46,6 +47,10 @@ export function Sitter() {
   useEffect(() => {
     if (!open || !user) return;
     void run("list");
+    const refresh = () => {
+      if (!document.hidden) void run("list");
+    };
+    document.addEventListener("visibilitychange", refresh);
     const timer = setInterval(() => {
       if (!document.hidden) void run("list");
     }, 30000);
@@ -54,6 +59,7 @@ export function Sitter() {
       1000,
     );
     return () => {
+      document.removeEventListener("visibilitychange", refresh);
       clearInterval(timer);
       clearInterval(expiry);
     };
@@ -104,6 +110,7 @@ export function Sitter() {
                   {l("Дней", "Dienas", "Days", "Jours")}{" "}
                   <input
                     type="number"
+                    aria-label={l("Дней", "Dienas", "Days", "Jours")}
                     min={1}
                     max={30}
                     value={days}
@@ -132,6 +139,7 @@ export function Sitter() {
             )}
           <div>
             <input
+              aria-label={l("Код опекуна", "Aprūpētāja kods", "Sitter code", "Code de garde")}
               placeholder={l("Код опекуна", "Aprūpētāja kods", "Sitter code", "Code de garde")}
               value={code}
               onChange={(e) => C(e.target.value)}
@@ -157,7 +165,7 @@ export function Sitter() {
             </p>
           )}
           {items.map((p) => (
-            <article key={p.code} className="space-y-2 border-t pt-3">
+            <article key={p.code} className="space-y-2 border-t pt-3 [overflow-wrap:anywhere]">
               <strong>
                 {p.pet} · {l("до", "līdz", "until", "jusqu’au")}{" "}
                 {new Date(p.expires).toLocaleString(settings.lang)}
@@ -165,7 +173,33 @@ export function Sitter() {
               {p.owner && (
                 <>
                   {!p.taken ? (
-                    <code className="block select-all break-all">{p.code}</code>
+                    <div className="space-y-2">
+                      <code className="block select-all break-all">{p.code}</code>
+                      <button
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(p.code);
+                            mark(p.code);
+                          } catch {
+                            mark("manual" + p.code);
+                          }
+                        }}
+                      >
+                        {copied === p.code
+                          ? l("Скопировано", "Nokopēts", "Copied", "Copié")
+                          : l("Копировать код", "Kopēt kodu", "Copy code", "Copier le code")}
+                      </button>
+                      {copied === "manual" + p.code && (
+                        <p role="status">
+                          {l(
+                            "Выделите код и скопируйте вручную",
+                            "Iezīmē un nokopē kodu",
+                            "Select and copy the code manually",
+                            "Sélectionnez et copiez le code",
+                          )}
+                        </p>
+                      )}
+                    </div>
                   ) : (
                     <p>✓ {l("Принято", "Pieņemts", "Accepted", "Accepté")}</p>
                   )}

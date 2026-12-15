@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CareRouteImport } from './routes/care'
 import { Route as ChecklistRouteImport } from './routes/checklist'
+import { Route as ClinicsRouteImport } from './routes/clinics'
 import { Route as DocumentsRouteImport } from './routes/documents'
+import { Route as EncyclopediaRouteImport } from './routes/encyclopedia'
 import { Route as ExpensesRouteImport } from './routes/expenses'
 import { Route as FamilyChatRouteImport } from './routes/family-chat'
 import { Route as FoodRouteImport } from './routes/food'
@@ -48,9 +50,19 @@ const ChecklistRoute = ChecklistRouteImport.update({
   path: '/checklist',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClinicsRoute = ClinicsRouteImport.update({
+  id: '/clinics',
+  path: '/clinics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocumentsRoute = DocumentsRouteImport.update({
   id: '/documents',
   path: '/documents',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EncyclopediaRoute = EncyclopediaRouteImport.update({
+  id: '/encyclopedia',
+  path: '/encyclopedia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExpensesRoute = ExpensesRouteImport.update({
@@ -153,7 +165,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/care': typeof CareRoute
   '/checklist': typeof ChecklistRoute
+  '/clinics': typeof ClinicsRoute
   '/documents': typeof DocumentsRoute
+  '/encyclopedia': typeof EncyclopediaRoute
   '/expenses': typeof ExpensesRoute
   '/family-chat': typeof FamilyChatRoute
   '/food': typeof FoodRoute
@@ -178,7 +192,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/care': typeof CareRoute
   '/checklist': typeof ChecklistRoute
+  '/clinics': typeof ClinicsRoute
   '/documents': typeof DocumentsRoute
+  '/encyclopedia': typeof EncyclopediaRoute
   '/expenses': typeof ExpensesRoute
   '/family-chat': typeof FamilyChatRoute
   '/food': typeof FoodRoute
@@ -204,7 +220,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/care': typeof CareRoute
   '/checklist': typeof ChecklistRoute
+  '/clinics': typeof ClinicsRoute
   '/documents': typeof DocumentsRoute
+  '/encyclopedia': typeof EncyclopediaRoute
   '/expenses': typeof ExpensesRoute
   '/family-chat': typeof FamilyChatRoute
   '/food': typeof FoodRoute
@@ -231,7 +249,9 @@ export interface FileRouteTypes {
     | '/'
     | '/care'
     | '/checklist'
+    | '/clinics'
     | '/documents'
+    | '/encyclopedia'
     | '/expenses'
     | '/family-chat'
     | '/food'
@@ -256,7 +276,9 @@ export interface FileRouteTypes {
     | '/'
     | '/care'
     | '/checklist'
+    | '/clinics'
     | '/documents'
+    | '/encyclopedia'
     | '/expenses'
     | '/family-chat'
     | '/food'
@@ -281,7 +303,9 @@ export interface FileRouteTypes {
     | '/'
     | '/care'
     | '/checklist'
+    | '/clinics'
     | '/documents'
+    | '/encyclopedia'
     | '/expenses'
     | '/family-chat'
     | '/food'
@@ -307,7 +331,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CareRoute: typeof CareRoute
   ChecklistRoute: typeof ChecklistRoute
+  ClinicsRoute: typeof ClinicsRoute
   DocumentsRoute: typeof DocumentsRoute
+  EncyclopediaRoute: typeof EncyclopediaRoute
   ExpensesRoute: typeof ExpensesRoute
   FamilyChatRoute: typeof FamilyChatRoute
   FoodRoute: typeof FoodRoute
@@ -352,11 +378,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChecklistRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clinics': {
+      id: '/clinics'
+      path: '/clinics'
+      fullPath: '/clinics'
+      preLoaderRoute: typeof ClinicsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/documents': {
       id: '/documents'
       path: '/documents'
       fullPath: '/documents'
       preLoaderRoute: typeof DocumentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/encyclopedia': {
+      id: '/encyclopedia'
+      path: '/encyclopedia'
+      fullPath: '/encyclopedia'
+      preLoaderRoute: typeof EncyclopediaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/expenses': {
@@ -499,7 +539,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CareRoute: CareRoute,
   ChecklistRoute: ChecklistRoute,
+  ClinicsRoute: ClinicsRoute,
   DocumentsRoute: DocumentsRoute,
+  EncyclopediaRoute: EncyclopediaRoute,
   ExpensesRoute: ExpensesRoute,
   FamilyChatRoute: FamilyChatRoute,
   FoodRoute: FoodRoute,
