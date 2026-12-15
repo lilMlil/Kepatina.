@@ -233,7 +233,7 @@ function Home() {
         </section>
       )}
 
-      <section className="space-y-3">
+      <section className="home-tools space-y-3">
         <h2 className="text-center text-xl font-semibold">{t.tools}</h2>
         <Link
           to="/expenses"
